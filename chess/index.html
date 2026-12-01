@@ -107,6 +107,26 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stat b{display:block;font-size:18px}
 .stat small{color:var(--muted);font-size:12px}
 [hidden]{display:none!important}
+details.pos{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:10px 12px}
+details.pos summary{font-weight:700;font-size:15.5px;cursor:pointer;list-style:none}
+details.pos summary::-webkit-details-marker{display:none}
+details.pos summary::after{content:" ▾";color:var(--muted)}
+details.pos[open] summary::after{content:" ▴"}
+.pos h4{margin:12px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.pos .plan{line-height:1.45;font-size:14.5px;color:#dde6e2;margin:4px 0}
+.pos .plan b{color:var(--gold)}
+.cand{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#1c2523}
+.cand.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.cand .ch{display:flex;align-items:center;gap:8px}
+.cand .cm{font-weight:700;font-size:16px}
+.cand .cb{white-space:nowrap;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:20px;color:#101512}
+.cand .cb.best{background:var(--best)}.cand .cb.good{background:var(--good)}.cand .cb.dub{background:var(--dub)}.cand .cb.bad{background:var(--bad)}.cand .cb.blunder{background:var(--blunder);color:#fff}.cand .cb.eng{background:#7fa8c9}
+.cand .sp{flex:1}
+.cand button{white-space:nowrap;border:1px solid var(--line);background:var(--bg2);border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+.cand button.pl{background:var(--gold);color:#1b1a14;border-color:var(--gold)}
+.cand p{margin:5px 0 0;font-size:14px;line-height:1.4;color:#d3ddd9}
+.cand .ln{margin-top:4px;font-size:13px;color:var(--muted)}
+.cand .ln b{color:#cfd9d5;font-weight:600}
 .why{margin:6px 0 0;padding:0;list-style:none}
 .why li{position:relative;padding-left:22px;margin:5px 0;line-height:1.42;font-size:14.5px;color:#dde6e2}
 .why li::before{position:absolute;left:2px;top:0;font-weight:800}
@@ -172,6 +192,7 @@ svg.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       <button class="btn" id="againBtn">Ещё раз</button>
     </div>
     <div class="feed" id="feed"></div>
+    <div id="pos"></div>
     <div class="moves" id="moves"></div>
     <div class="stats">
       <div class="stat"><b id="stVar">0/0</b><small>вариантов пройдено</small></div>
@@ -384,7 +405,7 @@ function moveFeatures(s,m,list){
   if(s.n<=12){
     const back=me==='w'?7:0;
     if((u==='N'||u==='B')&&(m.from>>3)===back)out.push(`Развитие: ${NNOM[u]} выходит в игру.`);
-    if(u==='P'&&[3,4].includes(m.from&7)&&!m.cap&&(m.from>>3)===(me==='w'?6:1))out.push('Пешка занимает центр.');
+    if(u==='P'&&[27,28,35,36].includes(m.to)&&!m.cap)out.push('Пешка занимает центр.');
   }
   // новые нападения ходившей фигурой
   const tg=[],safe=!enPrise(after.b,m.to);
@@ -969,7 +990,225 @@ const OPENINGS=[
   ]],
  ]],
  ]},
+{id:'spanish',name:'Испанская партия',side:'w',ico:'♗',
+ desc:'1.e4 e5 2.Кf3 Кc6 3.Сb5 — самый классический дебют: слон давит на защитника пешки e5. Долгий план с c3, d4 и игрой в центре.',
+ tree:[
+ ['e4','!','Пешка занимает центр и открывает слона и ферзя.',[
+  ['e5','','Чёрные тоже ставят пешку в центр.',[
+   ['Nf3','!','Конь развивается и нападает на e5.',[
+    ['Nc6','','Чёрные защищают пешку конём.',[
+     ['Bb5','!','Испанская партия! Слон нападает на коня c6 — главного защитника пешки e5.',[
+      ['a6','','Вариант Морфи: чёрные сразу спрашивают слона, куда он пойдёт.',[
+       ['Ba4','!','Сохраняем слона: он остаётся на диагонали и продолжает давить на c6.',[
+        ['Nf6','','Чёрные развивают коня и нападают на пешку e4.',[
+         ['O-O','!','Рокируемся. Пешку e4 можно не защищать: если 5...Кxe4, то 6.d4 — и белые вскрывают центр.',[
+          ['Be7','','Закрытый вариант: чёрные спокойно развиваются и готовят рокировку.',[
+           ['Re1','!','Ладья защищает пешку e4 — теперь угроза Сxc6 и Кxe5 стала реальной.',[
+            ['b5','','Чёрные прогоняют слона.',[
+             ['Bb3','!','Слон уходит на b3 и смотрит на f7.',[
+              ['d6','','Чёрные укрепляют e5.',[
+               ['c3','!','Готовим d4 и даём слону отступление на c2.',[
+                ['O-O','','Чёрные рокируются.',[
+                 ['h3','!','Классика испанской: не пускаем слона c8 на g4. Дальше d4 — и белые с большим центром.'],
+                ]],
+               ]],
+               ['d4','','Тоже можно сразу, но сначала c3 — надёжнее.'],
+              ]],
+             ]],
+            ]],
+           ]],
+           ['Nc3','=','Тоже нормальное развитие, но главный план — 6.Лe1 и потом c3, d4.'],
+          ],{w:3,name:'Закрытый вариант'}],
+          ['Nxe4','','Открытый вариант: чёрные берут пешку e4.',[
+           ['d4','!','Вскрываем центр, пока король чёрных не спрятан.',[
+            ['b5','','Чёрные прогоняют слона.',[
+             ['Bb3','!','',[
+              ['d5','','Чёрные укрепляют коня e4.',[
+               ['dxe5','!','Пешка e5 гонит фигуры чёрных и даёт белым пространство.',[
+                ['Be6','','',[
+                 ['c3','!','Даём слону поле c2. Открытый вариант испанской: у белых инициатива.'],
+                ]],
+               ]],
+              ]],
+             ]],
+            ]],
+           ]],
+          ],{w:1,name:'Открытый вариант'}],
+         ]],
+         ['Nc3','=','Тоже развитие, но в испанской обычно сначала рокируются: 5.0-0.'],
+        ]],
+       ]],
+       ['Bxc6','','Разменный вариант: белые портят чёрным пешки.',[
+        ['dxc6','','Чёрные берут пешкой d7 — так открывается слон c8.',[
+         ['O-O','!','Рокируемся. У чёрных сдвоенные пешки, у белых — лучшая структура для эндшпиля.'],
+        ]],
+       ]],
+       ['Bc4','?!','Слон пришёл на b5, чтобы давить на c6, а теперь ушёл. Белые потеряли темп. Лучше 4.Сa4.'],
+      ],{w:5,name:'Вариант Морфи'}],
+      ['Nf6','','Берлинская защита: чёрные сразу нападают на пешку e4.',[
+       ['O-O','!','Рокируемся — пешку e4 можно отдать на время.',[
+        ['Nxe4','','Чёрные берут пешку.',[
+         ['Re1','!','Ладья нападает на коня e4.',[
+          ['Nd6','','Конь отступает и нападает на слона b5.',[
+           ['Nxe5','!','Возвращаем пешку.',[
+            ['Be7','','',[
+             ['Bf1','!','Слон отступает. Материал равный, белые чуть свободнее.'],
+            ]],
+           ]],
+          ]],
+         ]],
+        ]],
+       ]],
+      ],{w:3,name:'Берлинская защита'}],
+      ['Bc5','','Классическая защита: слон нацелен на f2.',[
+       ['c3','!','Готовим d4 с темпом на слона.',[
+        ['Nf6','','',[
+         ['d4','!','Удар в центр! Слон c5 под ударом, белые захватывают центр.'],
+        ]],
+       ]],
+      ],{w:2,name:'Классическая защита'}],
+      ['d6','','Защита Стейница: надёжно, но пассивно.',[
+       ['d4','!','Сразу захватываем центр — у чёрных тесно.'],
+      ],{w:1,name:'Защита Стейница'}],
+      ['Nd4','','Защита Берда: чёрные меняют коней.',[
+       ['Nxd4','!','Меняемся.',[
+        ['exd4','','',[
+         ['O-O','!','Рокируемся. Пешка d4 потом станет слабой — белые её заберут.'],
+        ]],
+       ]],
+      ],{w:1,name:'Защита Берда'}],
+     ],{name:'Испанская партия'}],
+     ['Bc4','=','Это Итальянская партия — тоже хорошо, но здесь учим 3.Сb5.'],
+    ],{w:8}],
+   ]],
+  ]],
+ ]],
+ ]},
+{id:'french',name:'Французская защита',side:'b',ico:'♟',
+ desc:'1.e4 e6 и 2...d5 — прочная защита: чёрные строят цепь пешек и бьют по центру белых пешкой c5.',
+ tree:[
+ ['e4','','Белые начинают с центральной пешки.',[
+  ['e6','!','Французская защита: готовим d5, и пешка e6 её поддержит.',[
+   ['d4','','Белые занимают центр двумя пешками.',[
+    ['d5','!','Бьём по пешке e4 — главный ход французской.',[
+     ['Nc3','','Белые защищают e4 конём.',[
+      ['Nf6','!','Классическая система: нападаем на e4 ещё раз.',[
+       ['Bg5','','Белые связывают коня f6.',[
+        ['Be7','!','Снимаем связку.',[
+         ['e5','','Белые прогоняют коня.',[
+          ['Nfd7','!','Конь отступает и готовит удар c5.',[
+           ['Bxe7','','',[
+            ['Qxe7','!','Берём ферзём.',[
+             ['f4','','Белые укрепляют e5.',[
+              ['O-O','!','Рокируемся. Дальше план чёрных — c5 и Кc6: давим на пешку d4.'],
+             ]],
+            ]],
+           ]],
+          ]],
+         ]],
+        ]],
+       ],{w:3}],
+       ['e5','','Вариант Стейница: белые сразу прогоняют коня.',[
+        ['Nfd7','!','Конь отходит и готовит c5.',[
+         ['f4','','',[
+          ['c5','!','Подрываем центр белых. Это главная идея французской!'],
+         ]],
+        ]],
+       ],{w:1}],
+      ]],
+      ['Bb4','=','Вариант Винавера — сильный ход, но острый. Здесь учим 3...Кf6.'],
+      ['dxe4','','Тоже возможно (вариант Рубинштейна), но чёрные отдают центр. Здесь учим 3...Кf6.'],
+     ],{w:4,name:'Классическая система'}],
+     ['e5','','Вариант продвижения: белые захватывают пространство.',[
+      ['c5','!','Главный план: подрываем цепь пешек белых у основания — пешку d4.',[
+       ['c3','','Белые укрепляют d4.',[
+        ['Nc6','!','Ещё одна фигура давит на d4.',[
+         ['Nf3','','',[
+          ['Qb6','!','Ферзь тоже давит на d4 и на пешку b2.',[
+           ['Be2','','',[
+            ['cxd4','!','Меняемся в центре.',[
+             ['cxd4','','',[
+              ['Nge7','!','Конь идёт на f5 — оттуда он тоже бьёт d4. Чёрные давят на центр всеми фигурами.'],
+             ]],
+            ]],
+           ]],
+          ]],
+         ]],
+        ]],
+       ]],
+      ]],
+      ['Nc6','=','Тоже можно, но сначала полезнее 3...c5 — главный удар по центру.'],
+      ['f6','?!','Слишком рано: ослабляем короля. Сначала 3...c5.'],
+     ],{w:3,name:'Вариант продвижения'}],
+     ['exd5','','Разменный вариант: позиция становится симметричной.',[
+      ['exd5','!','Берём обратно — у обеих сторон по пешке в центре.',[
+       ['Nf3','','',[
+        ['Nf6','!','Развиваемся.',[
+         ['Bd3','','',[
+          ['Bd6','!','Зеркально развиваемся.',[
+           ['O-O','','',[
+            ['O-O','!','Рокируемся. Спокойная равная позиция — дальше Сg4, Лe8.'],
+           ]],
+          ]],
+         ]],
+        ]],
+       ]],
+      ]],
+     ],{w:2,name:'Разменный вариант'}],
+     ['Nd2','','Вариант Тарраша: конь не загораживает пешку c.',[
+      ['c5','!','Активно бьём по центру.',[
+       ['exd5','','',[
+        ['exd5','!','Берём пешкой — у чёрных изолированная пешка d5, но свободная игра.',[
+         ['Ngf3','','',[
+          ['Nc6','!','Развиваемся и давим на d4.'],
+         ]],
+        ]],
+       ]],
+      ]],
+     ],{w:2,name:'Вариант Тарраша'}],
+    ]],
+    ['c5','?!','Пешки e6 и c5 плохо держат центр: после 3.d5 белые захватят пространство. Правильно 2...d5.'],
+   ]],
+  ]],
+  ['e5','=','Тоже отличный ответ, но здесь учим французскую защиту 1...e6.'],
+ ]],
+ ]},
 ];
+// планы для разделов дебютов: что делать дальше белым и чёрным
+const PLANS={
+'Итальянская партия':{w:'Быстро развить фигуры, рокироваться и сыграть c3 и d4 — захватить центр. Слон c4 давит на слабое поле f7.',b:'Развить коней и слонов, держать пешку e5 и рокироваться. Следить за полем f7.'},
+'Джуоко Пиано':{w:'План c3 и d4: две пешки в центре гонят слона c5 и фигуры чёрных.',b:'Ответить на d4 разменом exd4 и давить фигурами на центр белых (Сb4+, d5).'},
+'Защита двух коней':{w:'Атака на f7 конём g5 и слоном c4. Если чёрные ошибутся — выигрывают материал.',b:'Защищаться ходом d5, перекрывая слона c4, и развиваться быстрее белых.'},
+'Атака «жареная печень»':{w:'Король чёрных в центре — вскрывать игру (d4, Фf3) и атаковать.',b:'Как можно быстрее спрятать короля и вернуть материал.'},
+'Защита Филидора':{w:'Захватить центр ходом d4 и пользоваться тем, что у чёрных тесно.',b:'Держать пешку e5, развивать фигуры за пешками и ждать момента для контратаки.'},
+'Лондонская система':{w:'Одна расстановка против всего: Сf4, e3, Кf3, c3, Кbd2, Сd3, рокировка. Потом атака на короле (Кe5, f4, g4).',b:'Бить по центру пешками c5 и e5, разменять слона f4 ходом Сd6.'},
+'Против староиндийской':{w:'Спокойно развиваться: e3, Кf3, Сe2, h3 и рокировка. Держать центр пешками.',b:'Фианкетто слона g7, рокировка и удар e5 или c5 по центру.'},
+'Ферзевый гамбит':{w:'Отвлечь пешку d5 ходом c4 и захватить центр: Кc3, Сg5, e3, Кf3.',b:'Удержать d5 (e6 или c6) или взять c4, а потом быстро развиться.'},
+'Отказанный гамбит':{w:'Давить на d5 (Кc3, Сg5, cxd5) и играть «атаку меньшинством» b4–b5 на ферзевом фланге.',b:'Держать d5, рокироваться и освобождать игру ходами c5 или e5.'},
+'Принятый гамбит':{w:'Вернуть пешку c4 слоном (e3 и Сxc4) и построить большой центр.',b:'Не держаться за лишнюю пешку, а быстро развиваться и бить c5.'},
+'Славянская защита':{w:'Развиваться (Кf3, Кc3) и давить на d5.',b:'Пешка c6 держит d5, слон c8 выходит на f5 или g4 до хода e6.'},
+'Открытый вариант':{w:'Конь в центре d4, быстрое развитие и атака на королевском фланге (f3, Сe3, Фd2, 0-0-0).',b:'Пешка «за пешку»: у чёрных лишняя центральная пешка. Игра на ферзевом фланге: a6, b5, давление по линии c.'},
+'Московский вариант':{w:'Разменять слонов и спокойно строить центр c4.',b:'После размена развиваться: Кc6, Кf6, e6/g6 — у чёрных удобная игра.'},
+'Вариант Алапина':{w:'Построить центр c3–d4 и развиваться.',b:'Не дать построить центр: Кf6 или d5 сразу бьют по e4.'},
+'Закрытый вариант':{w:'Фианкетто g3, Сg2, потом f4 и атака на королевском фланге.',b:'Зеркальное развитие (g6, Сg7) и игра на ферзевом фланге: Лb8, b5.'},
+'Гамбит Морра':{w:'За пешку — быстрое развитие и открытые линии c и d для ладей.',b:'Аккуратно развиваться (d6, e6, Кf6, Сe7) и удержать лишнюю пешку.'},
+'Защита Каро-Канн':{w:'Использовать перевес в пространстве, давить пешкой h4 на слона.',b:'Вывести слона c8 до хода e6, построить прочную цепь пешек c6–d5–e6.'},
+'Классический вариант':{w:'Гнать слона h4–h5, занять пространство и рокироваться в длинную сторону.',b:'Надёжная позиция: Кd7, Кgf6, e6, Сd6, рокировка. Потом удар c5.'},
+'Вариант продвижения':{w:'Удерживать цепь пешек d4–e5 и играть на королевском фланге.',b:'Бить по основанию цепи — пешке d4 — ходами c5, Кc6, Фb6.'},
+'Разменный вариант':{w:'Спокойная игра: Сd3, c3, Сf4 — небольшое преимущество за счёт развития.',b:'Развиваться активно (Кc6, Сg4/Сf5) — позиция примерно равная.'},
+'Защита от детского мата':{w:'Белые рано вывели ферзя и пытаются поставить мат на f7.',b:'Закрыть f7, прогнать ферзя с темпом (g6, Кf6) и обогнать белых в развитии.'},
+'Испанская партия':{w:'Давить на коня c6 — защитника e5. Рокировка, Лe1, c3, h3 и d4 — большой центр.',b:'Прогнать слона (a6, b5), развиться и держать e5. Потом контратака на ферзевом фланге.'},
+'Вариант Морфи':{w:'Слон отступает на a4, затем b3 — оттуда он смотрит на f7. Рокировка, Лe1, c3, d4.',b:'Гнать слона пешками a6 и b5, развиваться (Кf6, Сe7) и рокироваться.'},
+'spanish:Закрытый вариант':{w:'Медленный план: c3, h3, d4, конь b1 идёт через d2 на f1 и g3.',b:'Держать e5, играть на ферзевом фланге: Кa5, c5.'},
+'Берлинская защита':{w:'Вернуть пешку e4 и получить чуть более свободную игру.',b:'Очень прочная защита: разменять фигуры и уйти в равный эндшпиль.'},
+'Классическая защита':{w:'Сыграть c3 и d4 с темпом на слона c5.',b:'Слон c5 давит на f2 — нужно аккуратно встречать удар d4.'},
+'Французская защита':{w:'Удерживать центр d4–e5 и атаковать на королевском фланге, где у чёрных меньше места.',b:'Цепь пешек e6–d5 и удар c5 по основанию цепи белых. Слон c8 — главная проблема, его разменивают или выводят через b6/a6.'},
+'french:Вариант продвижения':{w:'Удерживать цепь d4–e5, играть на королевском фланге.',b:'Давить на d4: c5, Кc6, Фb6, Кge7–f5. Это главный план французской.'},
+'french:Разменный вариант':{w:'Спокойная симметричная игра, небольшое преимущество хода.',b:'Зеркальное развитие: Кf6, Сd6, рокировка — равная позиция.'},
+'Классическая система':{w:'Связка Сg5, продвижение e5 и f4 — пространство и атака.',b:'После e5 — Кfd7 и удар c5. Рокировка и давление на d4.'},
+'Вариант Тарраша':{w:'Конь d2 не мешает пешке c — белые держат центр c3–d4.',b:'Бить по центру c5, развиваться фигурами, не бояться изолированной пешки.'},
+};
+
 // ---------- ловушки: учимся ставить и не попадаться ----------
 const TRAPS=[
 {id:'legal',name:'Мат Легаля',side:'w',ico:'♘',cat:'trap',
@@ -1360,7 +1599,7 @@ function label(s,str){return s.t==='w'?`${s.n}. ${ru(str)}`:`${s.n}... ${ru(str)
 function animsFor(m){const a=[{from:m.from,to:m.to}];if(m.fl==='k')a.push({from:m.to+1,to:m.to-1});if(m.fl==='q')a.push({from:m.to-2,to:m.to+1});return a;}
 function applyPly(m,str,anim){
   G.hist.push({pos:G.pos,node:G.node,ml:G.moves.length,last:G.last,free:G.free});
-  G.pos=make(G.pos,m);G.last={from:m.from,to:m.to};G.moves.push(str);G.sel=-1;
+  G.pos=make(G.pos,m);G.last={from:m.from,to:m.to};G.moves.push(str);G.sel=-1;$('#pos').innerHTML='';
   renderBoard(anim?animsFor(m):null);renderMoves();
 }
 const GRADE={'!':['best','Лучший ход'],'':['good','Хороший ход'],'=':['good','Хороший ход'],'?!':['dub','Сомнительно'],'?':['bad','Ошибка'],'??':['blunder','Грубая ошибка']};
@@ -1409,13 +1648,79 @@ function recordAttempt(ok){
   if(MODE!=='train'||!G.attempt||G.attempt.counted)return;
   G.attempt.counted=true;const st=statsOf(G.op);st.t++;if(ok&&!G.attempt.hinted)st.c++;store.set('st:'+G.op.id,st);
 }
+// ---------- разбор позиции и варианты хода ----------
+const Q2C={'!':'best','':'good','=':'good','?!':'dub','?':'bad','??':'blunder'};
+const Q2T={'!':'лучший','':'хороший','=':'хороший, другой план','?!':'сомнительно','?':'ошибка','??':'грубая ошибка'};
+function planFor(){let n=G.node,name=null;while(n){if(n.name){name=n.name;break;}n=n.parent;}
+  const P=(name&&(PLANS[G.op.id+':'+name]||PLANS[name]))||PLANS[G.op.name];return P?{name:name||G.op.name,P}:null;}
+function assess(s,uc){
+  const o=[],opp=other(uc),mat=c=>s.b.reduce((a,p)=>a+(p&&colorOf(p)===c&&p.toUpperCase()!=='K'?PV[p.toUpperCase()]:0),0);
+  const d=mat(uc)-mat(opp);
+  o.push(d===0?'Материал равный.':d>0?`У вас больше материала: +${d} ${d===1?'пешка':d<5?'пешки':'пешек'} по счёту.`:`У соперника больше материала: +${-d} по счёту.`);
+  const dev=c=>4-undeveloped(s,c),cas=c=>{const k=kingSq(s.b,c);return c==='w'?(k===62||k===58):(k===6||k===2);};
+  o.push(`Развитие: у вас в игре ${dev(uc)} из 4 лёгких фигур, у соперника — ${dev(opp)}.${dev(uc)<dev(opp)?' Догоняйте в развитии!':''}`);
+  const cen=c=>[27,28,35,36].filter(i=>s.b[i]===(c==='w'?'P':'p')).length;
+  if(cen(uc)||cen(opp))o.push(`Центр (d4, e4, d5, e5): ваших пешек ${cen(uc)}, у соперника ${cen(opp)}.`);
+  if(cas(uc))o.push('Ваш король уже спрятан рокировкой.');
+  else if(s.n>=5)o.push('Ваш король ещё в центре — подумайте о рокировке.');
+  if(!cas(opp)&&s.n>=6)o.push('Король соперника в центре — вскрывать игру выгодно вам.');
+  for(const h of hanging(s.b,uc).slice(0,2))o.push(`⚠ Ваш${FEM(h.p)?'а':''} ${NNOM[h.p]} на ${sqName(h.sq)} под ударом!`);
+  for(const h of hanging(s.b,opp).slice(0,2))o.push(`💡 ${cap(NNOM[h.p])} соперника на ${sqName(h.sq)} плохо защищен${FEM(h.p)?'а':''} — может, ${FEM(h.p)?'её':'его'} можно взять?`);
+  if(inCheck(s))o.push('⚠ Вам шах — нужно защититься.');
+  return o;
+}
+function lineFrom(node,pos){
+  const out=[];let n=node,s=pos,k=0;
+  while(n&&k<6){const m=findMove(s,n.san);if(!m)break;out.push(s.t==='w'?`${s.n}.${ru(n.san)}`:(k===0?`${s.n}...${ru(n.san)}`:ru(n.san)));s=make(s,m);n=n.kids.find(x=>x.q==='!')||n.kids.find(x=>!BADQ.includes(x.q)&&x.q!=='=')||n.kids[0];k++;}
+  return out.join(' ');
+}
+function candHtml(i,sanStr,cls,badge,text,line){
+  return `<div class="cand" data-i="${i}"><div class="ch"><span class="cm">${ru(sanStr)}</span><span class="cb ${cls}">${badge}</span><span class="sp"></span><button data-act="see">👁</button><button class="pl" data-act="play">▶ Сыграть</button></div>${text?`<p>${text}</p>`:''}${line?`<div class="ln">Куда ведёт: <b>${line}</b></div>`:''}</div>`;
+}
+function renderPos(){
+  const el=$('#pos');
+  if(G.mode==='puzzle'||G.done||G.lock||G.busy||G.pos.t!==G.uc){el.innerHTML='';return;}
+  G.cands=[];
+  const pl=planFor(),parts=[];
+  if(pl&&!G.op.fen)parts.push(`<h4>План: ${pl.name}</h4><div class="plan"><b>Вы:</b> ${pl.P[G.uc]}</div><div class="plan"><b>Соперник:</b> ${pl.P[other(G.uc)]}</div>`);
+  parts.push(`<h4>Оценка позиции</h4>${assess(G.pos,G.uc).map(x=>`<div class="plan">• ${x}</div>`).join('')}`);
+  const book=(!G.free&&G.node&&G.node.kids)||[];
+  const items=[];
+  const ord=['!','','=','?!','?','??'];
+  [...book].sort((a,b)=>ord.indexOf(a.q)-ord.indexOf(b.q)).forEach(k=>{const m=findMove(G.pos,k.san);if(!m)return;
+    G.cands.push({m,red:BADQ.includes(k.q)});
+    items.push(candHtml(G.cands.length-1,k.san,Q2C[k.q],Q2T[k.q],k.c,k.kids.length?lineFrom(k,G.pos):''));});
+  parts.push(`<h4>${book.length?'Варианты хода по теории':'Сильные ходы'}</h4>${items.join('')}<div id="engc">${book.length?'':'<div class="plan">Компьютер подбирает ходы…</div>'}</div>`);
+  const open=MODE==='learn'?' open':'';
+  el.innerHTML=`<details class="pos"${open}><summary>🔍 Разбор позиции и варианты хода${MODE==='train'?' (подсказка)':''}</summary>${parts.join('')}</details>`;
+  const det=el.querySelector('details');
+  det.addEventListener('toggle',()=>{if(det.open&&MODE==='train'&&G.attempt)G.attempt.hinted=true;});
+  const token=G.moves.length;
+  setTimeout(()=>{ // ходы компьютера вне теории
+    if(G.moves.length!==token||G.pos.t!==G.uc)return;
+    const list=legal(G.pos);if(!list.length)return;
+    const sc=list.map(m=>({m,v:-negamax(make(G.pos,m),2,-Infinity,Infinity,1)})).sort((a,b)=>b.v-a.v);
+    const inBook=new Set(book.map(k=>normSan(k.san)));
+    const top=sc.filter(x=>!inBook.has(normSan(san(G.pos,x.m,list)))&&x.v>=sc[0].v-(book.length?40:60)).slice(0,book.length?2:3);
+    const box=document.getElementById('engc');if(!box||G.moves.length!==token)return;
+    const html=top.map(x=>{const f=moveFeatures(G.pos,x.m,list);G.cands.push({m:x.m});
+      return candHtml(G.cands.length-1,san(G.pos,x.m,list),'eng',book.length?'вне теории':(x.v>=sc[0].v-10?'сильный ход':'хороший ход'),f.length?f.join(' '):'Спокойный полезный ход.','');}).join('');
+    box.innerHTML=html?(book.length?'<h4>Ещё можно (компьютер)</h4>':'')+html:'';
+  },30);
+}
+$('#pos').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;const c=b.closest('.cand'),k=G.cands[+c.dataset.i];if(!k)return;
+  if(G.busy||G.lock||G.done||G.pos.t!==G.uc)return;
+  if(b.dataset.act==='see'){document.querySelectorAll('.cand').forEach(x=>x.classList.toggle('on',x===c));G.arrows=[{from:k.m.from,to:k.m.to,red:k.red}];renderBoard();window.scrollTo({top:0,behavior:'smooth'});}
+  else{onUserMove(k.m,true);}
+});
 function userTurn(){
   if(G.mode==='puzzle'){G.busy=false;G.lock=false;G.arrows=[];renderBoard();renderInfo();return;}
   if(G.free)return freeUserTurn();
   G.busy=false;G.lock=false;G.attempt={counted:false,hinted:false};
   G.arrows=MODE==='learn'?hintArrows():[];
   if(!G.node.kids.length)return finish();
-  renderBoard();renderInfo();
+  renderBoard();renderInfo();renderPos();
 }
 async function onUserMove(m,anim){
   if(G.mode==='puzzle')return puzzleMove(m,anim);
@@ -1492,6 +1797,8 @@ function oppMove(){
   G.node=child;
   const err=BADQ.includes(child.q);
   addEntry(err?'opperr':'opp',err?'Соперник ошибся — накажите!':'Ответ соперника',lbl,child.c);
+  const alts=child.parent.kids.filter(k=>k!==child);
+  if(alts.length)addEntry('info','Соперник мог ответить иначе','',`<ul class="why">${alts.map(k=>`<li class="tip"><b>${ru(k.san)}</b>${k.name?' ('+k.name+')':''} — ${lc((k.c||'другой вариант.').split(/(?<=[.!?])\s/)[0])}</li>`).join('')}</ul>`);
   if(!child.kids.length)return finish();
   userTurn();
 }
@@ -1533,7 +1840,7 @@ function freeUserTurn(){
   G.busy=false;G.lock=false;G.attempt=null;
   const t=gameOverText();if(t)return endGame(t);
   G.arrows=MODE==='learn'?freeArrows():[];
-  renderBoard();renderInfo();
+  renderBoard();renderInfo();renderPos();
 }
 const lc=x=>x[0].toLowerCase()+x.slice(1);
 function whyHtml(head,ex,noBest){
