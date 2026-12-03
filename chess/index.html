@@ -143,6 +143,15 @@ details.pos[open] summary::after{content:" ▴"}
 .step b{font-size:15px}.step small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
 .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .rowbtns .card{margin:0}
+.rep{background:linear-gradient(160deg,#2f3a2a,#232c29);border:1px solid #5a6a3f;border-radius:16px;padding:14px;margin-bottom:12px}
+.rep .top{display:flex;align-items:center;gap:10px}.rep .ico{font-size:30px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;background:#efe6d2;color:#222}
+.rep .nm{font-weight:650;font-size:17px}.rep .ds{color:var(--muted);font-size:14px;line-height:1.35;margin-top:7px}
+.rep .pmeta{gap:10px}.rbtns{display:flex;gap:8px;margin-top:12px}.rbtns .btn{flex:1}
+.rlist{margin-top:10px}.rlist summary{color:var(--gold);font-size:14px;cursor:pointer;padding:4px 0}
+.rg{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:12px 0 4px}
+.rl{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.rl .rn{flex:1;line-height:1.3}
+.rl .rs{font-size:12px;padding:2px 7px;border-radius:8px;background:#3a3a3a;color:#ddd;flex:none}.rl .rs.lrn{background:#6a5520;color:#ffe9a8}.rl .rs.mid{background:#2d5a6a;color:#cdf}.rl .rs.ok{background:#2f6a3a;color:#cfc}
+.rl button{flex:none;background:#34433d;color:#eee;border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:13px}
 </style>
 </head>
 <body>
@@ -1421,6 +1430,51 @@ const FREEOPS=[
 {id:'free-w',name:'Партия белыми',side:'w',ico:'♔',free:true,desc:'Партия с компьютером с самого начала. После каждого хода — разбор: что хорошо, что плохо и что лучше.'},
 {id:'free-b',name:'Партия чёрными',side:'b',ico:'♚',free:true,desc:'Партия с компьютером с самого начала. После каждого хода — разбор: что хорошо, что плохо и что лучше.'},
 ];
+// ---------- репертуар для заучивания: Итальянская партия белыми ----------
+// [группа, название, 'ходы {комментарий к ходу}']
+const REP_LINES=[
+['Джуоко Пиано','Главная линия: 6...Сb4+',
+ "e4 {Пешка занимает центр и открывает слона f1 и ферзя.} e5 {Чёрные тоже ставят пешку в центр.} Nf3 {Конь развивается и нападает на пешку e5.} Nc6 {Чёрные защищают e5 конём.} Bc4 {Итальянская партия: слон нацелен на f7 — самое слабое поле чёрных.} Bc5 {Джуоко Пиано: слон чёрных смотрит на f2.} c3 {Готовим d4: две пешки займут центр, и слон c5 попадёт под удар.} Nf6 {Конь нападает на пешку e4.} d4 {Удар в центр! Пешка бьёт по слону c5 и пешке e5.} exd4 {Чёрные меняются в центре.} cxd4 {Берём пешкой c3 — у белых две пешки в центре.} Bb4+ {Слон уходит с шахом.} Bd2 {Закрываемся слоном и предлагаем размен.} Bxd2+ Nbxd2 {Берём конём: он развивается и защищает пешку e4.} d5 {Чёрные бьют по центру.} exd5 {Меняемся.} Nxd5 Qb3 {Ферзь давит на коня d5 и на пешку b7.} Nce7 {Конь защищает коня d5.} O-O {Рокировка — король в безопасности.} O-O Rfe1 {Ладья встаёт на открытую линию e. У белых активные фигуры и пешка d4 в центре.} c6"],
+['Джуоко Пиано','4...d6: чёрные укрепляют e5',
+ "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6 {Чёрные защищают e5 пешкой.} d4 {Всё равно бьём в центр.} exd4 cxd4 {Две пешки в центре.} Bb6 {Слон отступает.} Nc3 {Развиваем коня.} Nf6 h3 {Не пускаем слона c8 на g4 — он не свяжет коня f3.} O-O O-O {Рокировка. Идеальный центр d4–e4 и все фигуры в игре.}"],
+['Джуоко Пиано','4...Фe7: ферзь защищает e5',
+ "e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Qe7 {Ферзь заранее защищает e5.} d4 {Удар в центр.} Bb6 {Слон отступает, не меняясь.} O-O {Рокируемся.} Nf6 {Конь нападает на e4.} Re1 {Ладья защищает пешку e4.} d6 h3 {«Форточка» и запрет слону на g4.} O-O a4 {Пешка гонит a7–a5? Нет — грозит a5 и поймать слона b6. Чёрным придётся тратить время.} a6"],
+['Защита двух коней','Главная линия: 5...Кa5',
+ "e4 e5 Nf3 Nc6 Bc4 Nf6 {Защита двух коней: чёрные нападают на e4.} Ng5 {Атака на f7: конь и слон бьют туда вместе!} d5 {Единственная хорошая защита: перекрываем слона c4.} exd5 {Берём пешку.} Na5 {Конь нападает на слона c4.} Bb5+ {Слон уходит с шахом.} c6 dxc6 {Берём ещё пешку.} bxc6 Be2 {Слон отступает. Белые на пешку больше.} h6 {Чёрные гонят коня g5.} Nf3 {Конь отходит.} e4 {Пешка гонит коня дальше.} Ne5 {Конь встаёт в центр.} Bd6 d4 {Бьём по пешке e4. Чёрные могут взять на проходе.} exd3 {Взятие на проходе!} Nxd3 {Забираем пешку. Белые на пешку больше, дальше рокировка.} Qc7"],
+['Защита двух коней','5...Кxd5? — атака на короля',
+ "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 {Ошибка: конь d5 плохо защищён.} d4 {Вскрываем центр, пока король чёрных не спрятан.} exd4 O-O {Рокируемся и готовим Кxf7 и Лe1.} Be7 Nxf7 {Жертва коня! Король чёрных выходит в центр.} Kxf7 Qf3+ {Шах с нападением на коня d5.} Ke6 Nc3 {Все фигуры идут в атаку: дальше Лe1+ — король чёрных в огромной опасности.}"],
+['Защита двух коней','5...Кd4: вариант Фрица',
+ "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4 {Вариант Фрица: конь прыгает в центр.} c3 {Прогоняем коня.} b5 {Чёрные гонят слона.} Bf1 {Слон отступает и прикрывает короля.} Nxd5 cxd4 {Берём коня.} Qxg5 {Ферзь забирает коня g5.} Bxb5+ {Шах с выигрышем пешки.} Kd8 Qf3 {Ферзь давит на f7 и коня d5. У белых лучше.}"],
+['Защита двух коней','4...Сc5: вариант Тракслера',
+ "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 {Вариант Тракслера: чёрные не защищают f7, а сами атакуют f2.} Bxf7+ {Самое надёжное: берём пешку с шахом, король чёрных теряет рокировку.} Ke7 Bd5 {Слон встаёт в центр.} Rf8 O-O {Рокируемся.} d6 c3 {Готовим d4. Белые на пешку больше.}"],
+['Защита двух коней','4...h6?: подарок',
+ "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 h6 {Ошибка: чёрные не защищают f7.} Nxf7 {Вилка: конь нападает на ферзя d8 и ладью h8!} Qe7 Nxh8 {Забираем ладью. Белые выиграли ладью и пешку.}"],
+['Редкие ходы чёрных','3...Кd4: ловушка Блэкберна',
+ "e4 e5 Nf3 Nc6 Bc4 Nd4 {Ловушка! Не бери e5 — будет 4...Фg5.} Nxd4 {Правильно: меняем коня.} exd4 c3 {Нападаем на пешку d4.} dxc3 Nxc3 {Берём конём — он развивается.} d6 O-O {Рокировка.} Nf6 d4 {Две пешки... одна, но центр и развитие у белых.} Be7"],
+['Редкие ходы чёрных','3...Сe7: венгерская защита',
+ "e4 e5 Nf3 Nc6 Bc4 Be7 {Венгерская защита: надёжно, но пассивно.} d4 {Сразу в центр.} d6 d5 {Пешка гонит коня c6.} Nb8 Bd3 {Слон отходит, чтобы не мешать пешке c4.} Nf6 c4 {Захватываем пространство.} O-O Nc3 {У белых больше места.}"],
+['Редкие ходы чёрных','3...d6: пассивная защита',
+ "e4 e5 Nf3 Nc6 Bc4 d6 {Чёрные укрепляют e5, но запирают слона f8.} d4 {Бьём в центр.} exd4 Nxd4 {Конь в центре.} Nf6 Nc3 {Развиваемся.} Be7 O-O O-O h3 {Не пускаем слона на g4.}"],
+['Редкие ходы чёрных','3...h6: потеря времени',
+ "e4 e5 Nf3 Nc6 Bc4 h6 {Чёрные не развиваются, а боятся Кg5.} d4 {Используем время — в центр!} exd4 Nxd4 Nf6 Nc3 {Белые сильно опережают в развитии.}"],
+['Редкие ходы чёрных','3...g6: фианкетто',
+ "e4 e5 Nf3 Nc6 Bc4 g6 {Чёрные готовят Сg7.} d4 {Бьём в центр.} exd4 Nxd4 Bg7 Be3 {Защищаем коня d4.} Nf6 Nc3 O-O O-O {Отличное развитие у белых.}"],
+['Редкие ходы чёрных','3...f5: гамбит Руссо',
+ "e4 e5 Nf3 Nc6 Bc4 f5 {Рискованный гамбит.} d3 {Спокойно: держим e4, слон c4 смотрит на g8.} Nf6 Nc3 {Развиваемся — у чёрных ослаблен король.}"],
+['Другие 2-е ходы','2...d6: защита Филидора',
+ "e4 e5 Nf3 d6 {Защита Филидора.} d4 {Сразу в центр.} exd4 Nxd4 {Конь в центре.} Nf6 Nc3 {Развиваемся.} Be7 Bc4 {Слон на свою диагональ.} O-O O-O {Свободная игра у белых.}"],
+['Другие 2-е ходы','2...d6 3...Сg4: Оперная партия Морфи',
+ "e4 e5 Nf3 d6 d4 Bg4 {Связка коня — но она проиграет время.} dxe5 {Берём пешку.} Bxf3 {Иначе чёрные теряют пешку.} Qxf3 {Ферзь берёт — и сразу в игре.} dxe5 Bc4 {Слон и ферзь бьют по f7!} Nf6 {Защита f7? Нет — грозит Фxf7#, конь закрывает ферзя.} Qb3 {Ферзь нападает сразу на f7 и b7!} Qe7 Nc3 {Развиваемся — не жадничаем.} c6 Bg5 {Связка коня f6.} b5 Nxb5 {Жертва коня! Вскрываем линии.} cxb5 Bxb5+ Nbd7 O-O-O {Ладья сразу на открытую линию d.} Rd8 Rxd7 {Жертва ладьи!} Rxd7 Rd1 {Вторая ладья тоже бьёт по d7.} Qe6 Bxd7+ Nxd7 Qb8+ {Жертва ферзя!} Nxb8 Rd8# {Мат! Знаменитая «Оперная партия» Морфи, 1858 год.}"],
+['Другие 2-е ходы','2...Кf6: защита Петрова',
+ "e4 e5 Nf3 Nf6 {Защита Петрова: чёрные нападают на e4.} Nxe5 {Берём пешку.} d6 {Правильно: сначала прогнать коня.} Nf3 {Конь отходит.} Nxe4 d4 {Занимаем центр.} d5 Bd3 {Слон нападает на коня e4.} Be7 O-O {Рокировка.} Nc6 c4 {Бьём по центру — у белых инициатива.}"],
+['Другие 2-е ходы','2...Кf6 3...Кxe4?: вскрытый шах',
+ "e4 e5 Nf3 Nf6 Nxe5 Nxe4 {Ошибка: чёрные повторяют ходы.} Qe2 {Ферзь нападает на коня e4 и стоит против короля!} Nf6 {Конь уходит… и открывает линию e.} Nc6+ {Вскрытый шах и нападение на ферзя d8 — белые выигрывают ферзя!}"],
+['Другие 2-е ходы','2...f6?: защита Дамиано',
+ "e4 e5 Nf3 f6 {Плохая защита: ослабляет короля.} Nxe5 {Жертва коня!} fxe5 Qh5+ {Шах!} Ke7 {Если 4...g6, то 5.Фxe5+ с выигрышем ладьи.} Qxe5+ Kf7 Bc4+ {Ещё шах.} d5 Bxd5+ Kg6 h4 {Грозит h5+ — атака белых решает.}"],
+['Другие 2-е ходы','2...f6 3...Фe7: защита после Кxe5',
+ "e4 e5 Nf3 f6 Nxe5 Qe7 {Лучшая защита: ферзь нападает на коня.} Nf3 {Конь отступает.} Qxe4+ Be2 {Закрываемся слоном. У белых большое опережение в развитии.}"],
+];
+
 // ==END DATA==
 
 // ==UI==
@@ -1454,6 +1508,124 @@ const statsOf=op=>store.get('st:'+op.id,{c:0,t:0});
 let MODE=store.get('mode','learn');
 
 const G={op:null,pos:null,node:null,hist:[],moves:[],sel:-1,busy:false,lock:false,done:false,arrows:[],last:null,attempt:null,feed:[],timer:null,uc:'w'};
+// ---------- репертуар: заучивание с интервальным повторением ----------
+const REP=REP_LINES.map(([g,name,txt],i)=>{const sans=[],cm=[];
+  txt.replace(/\{([^}]*)\}|(\S+)/g,(_,c,mv)=>{if(mv){sans.push(mv);cm.push('');}else if(sans.length)cm[sans.length-1]=c.trim();return '';});
+  return {i,g,name,sans,cm};});
+const REPOP={id:'italrep',name:'Итальянская партия: все варианты',side:'w',ico:'♗',cat:'rep',
+  desc:'Весь репертуар одним деревом: соперник выбирает разные ответы, а вы играете ходы репертуара. Ниже — разбор позиции и варианты.',tree:[]};
+(function(){const root={kids:[]};
+  for(const L of REP){let n=root,named=false;
+    L.sans.forEach((s,k)=>{let c=n.kids.find(x=>x[0]===s);
+      if(!c){c=[s,'',L.cm[k],[],{}];n.kids.push(c);if(!named){c[4].name=L.g+': '+L.name;named=true;}}
+      else if(!c[2]&&L.cm[k])c[2]=L.cm[k];
+      n={kids:c[3]};});}
+  REPOP.tree=root.kids;build(REPOP);})();
+const REP_INT=[0,4*36e5,864e5,3*864e5,7*864e5,16*864e5];
+const repRec=i=>store.get('rep:'+i,null);
+const repDue=()=>{const now=Date.now();return REP.filter(L=>{const r=repRec(L.i);return r&&r.due<=now;});};
+const repLearned=()=>REP.filter(L=>{const r=repRec(L.i);return r&&r.box>=3;}).length;
+function plural(n,a,b,c){const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c;}
+function whenTxt(t){const d=t-Date.now();if(d<=6e4)return 'сейчас';const hh=Math.round(d/36e5);
+  if(hh<20)return `через ${hh} ${plural(hh,'час','часа','часов')}`;const dd=Math.round(d/864e5);return dd===1?'завтра':`через ${dd} ${plural(dd,'день','дня','дней')}`;}
+function repStatus(i){const r=repRec(i);if(!r)return ['new','новый'];if(r.box>=4)return ['ok','выучен'];if(r.box>=2)return ['mid','почти'];return ['lrn','учу'];}
+function nextRep(){
+  const due=repDue().sort((a,b)=>repRec(a.i).box-repRec(b.i).box||repRec(a.i).due-repRec(b.i).due);
+  if(due.length)return due[0].i;
+  const fresh=REP.find(L=>!repRec(L.i));if(fresh)return fresh.i;
+  return [...REP].sort((a,b)=>repRec(a.i).due-repRec(b.i).due)[0].i;
+}
+function repBlock(){
+  const due=repDue().length,fresh=REP.filter(L=>!repRec(L.i)).length,learned=repLearned();
+  const score=REP.reduce((a,L)=>a+Math.min(5,(repRec(L.i)||{box:0}).box),0);
+  const label=due?`▶ Повторять (${due})`:fresh?'▶ Учить новый вариант':'▶ Повторить заранее';
+  const sub=due?`На повторение: ${due} ${plural(due,'вариант','варианта','вариантов')}.`:fresh?'Повторений на сейчас нет — можно взять новый вариант.':'Всё повторено! Следующее: '+whenTxt(Math.min(...REP.map(L=>repRec(L.i).due)))+'.';
+  const groups=[...new Set(REP.map(L=>L.g))];
+  const rows=groups.map(g=>`<div class="rg">${g}</div>`+REP.filter(L=>L.g===g).map(L=>{const [c,t]=repStatus(L.i);
+    return `<div class="rl"><span class="rn">${L.name}</span><span class="rs ${c}">${t}</span><button data-rep="${L.i}">Учить</button></div>`;}).join('')).join('');
+  return `<div class="rep"><div class="top"><div class="ico w">♗︎</div><div><div class="nm">📚 Мой репертуар: Итальянская партия</div><div class="ds" style="margin-top:2px">Вы играете белыми · ${REP.length} вариантов на 1.e4 e5</div></div></div>
+  <div class="ds">Заучиваем варианты наизусть. Новый вариант сначала показывается стрелками, потом вы играете его по памяти. Вариант без ошибок вернётся позже (через 4 часа, день, 3 дня, неделю…), с ошибкой — сразу.</div>
+  <div class="prog"><i style="width:${Math.round(score/(REP.length*5)*100)}%"></i></div>
+  <div class="pmeta"><span>Выучено: ${learned} из ${REP.length}</span><span>${sub}</span></div>
+  <div class="rbtns"><button class="btn main" data-rep="next">${label}</button><button class="btn" data-repall="1">📖 Все варианты</button></div>
+  <details class="rlist"><summary>Список вариантов</summary>${rows}</details></div>`;
+}
+function startDrill(i){
+  const L=REP[i],r=repRec(i);
+  G.op=REPOP;G.uc='w';
+  $('#menu').hidden=true;$('#game').hidden=false;window.scrollTo(0,0);
+  clearTimeout(G.timer);
+  G.mode='drill';G.di=i;G.dstep=0;G.derr=0;G.dlearn=!r;
+  G.pos=startPos();G.node=REPOP.root;G.hist=[];G.moves=[];G.sel=-1;G.last=null;G.done=false;G.over=false;G.free=false;G.lock=false;G.busy=false;G.arrows=[];
+  $('#opName').textContent='Мой репертуар';
+  G.feed=[{cls:'info',badge:G.dlearn?'📖 Новый вариант':'🧠 По памяти',mv:'',text:G.dlearn?`«${L.name}». Зелёная стрелка показывает ход — делайте его и читайте, зачем он нужен. Потом сыграете этот вариант по памяти.`:`«${L.name}». Сыграйте вариант по памяти. Ошибка или подсказка — и вариант скоро вернётся на повтор.`}];
+  renderFeed();renderMoves();resize();drillTurn();
+}
+async function drillTurn(){
+  const L=REP[G.di];
+  if(G.dstep>=L.sans.length)return drillFinish();
+  if(G.pos.t!==G.uc){
+    G.busy=true;G.arrows=[];renderBoard();renderInfo();
+    await delay(650);if(G.mode!=='drill')return;
+    const s=L.sans[G.dstep],m=findMove(G.pos,s),lbl=label(G.pos,s);
+    applyPly(m,san(G.pos,m),true);addEntry('opp','Соперник',lbl,L.cm[G.dstep]);
+    G.dstep++;return drillTurn();
+  }
+  G.busy=false;G.lock=false;
+  const m=findMove(G.pos,L.sans[G.dstep]);
+  G.arrows=G.dlearn?[{from:m.from,to:m.to}]:[];
+  renderBoard();renderInfo();
+}
+async function drillMove(m,anim){
+  const L=REP[G.di],before=G.pos,str=san(before,m),lbl=label(before,str),exp=L.sans[G.dstep];
+  G.arrows=[];
+  if(G.feed.length>6)G.feed=G.feed.slice(-4);
+  applyPly(m,str,anim);
+  if(normSan(str)===normSan(exp)){
+    addEntry('best','✓ Верно',lbl,L.cm[G.dstep]);G.dstep++;
+    G.busy=true;renderInfo();await delay(350);if(G.mode!=='drill')return;
+    return drillTurn();
+  }
+  G.derr++;G.lock=true;G.busy=true;
+  const e=findMove(before,exp);
+  addEntry('bad','✗ Не тот ход',lbl,`В репертуаре здесь: <b>${label(before,exp)}</b>${L.cm[G.dstep]?' — '+lc(L.cm[G.dstep]):'.'} Возвращаю ход, сыграйте правильно.`);
+  renderInfo();
+  await delay(1500);if(G.mode!=='drill')return;
+  const h=G.hist.pop();G.pos=h.pos;G.moves.length=h.ml;G.last=h.last;
+  renderMoves();G.busy=false;G.lock=false;G.arrows=[{from:e.from,to:e.to}];renderBoard();renderInfo();
+}
+function drillHint(){
+  const L=REP[G.di],m=findMove(G.pos,L.sans[G.dstep]);if(!m)return;
+  if(!G.dlearn)G.derr++;
+  G.arrows=[{from:m.from,to:m.to}];renderBoard();
+  addEntry('info','💡 Подсказка','',`Здесь в репертуаре: <b>${label(G.pos,L.sans[G.dstep])}</b>.`+(G.dlearn?'':' Подсказка считается как ошибка.'));
+}
+function drillFinish(){
+  G.done=true;G.busy=false;G.arrows=[];
+  const L=REP[G.di],r=repRec(G.di);let rec,t;
+  if(G.dlearn){rec={box:0,due:Date.now()};t=`Вариант «${L.name}» показан. Теперь сыграйте его по памяти — нажмите «Дальше».`;}
+  else if(!G.derr){const box=Math.min(5,(r?r.box:0)+1);rec={box,due:Date.now()+REP_INT[box]};t=`🎉 Без ошибок! Следующее повторение — ${whenTxt(rec.due)}.`;}
+  else{rec={box:0,due:Date.now()};t=`Ошибок: ${G.derr}. Вариант вернётся на повтор — лучше сыграть его ещё раз прямо сейчас.`;}
+  store.set('rep:'+G.di,rec);
+  addEntry(G.dlearn||!G.derr?'done':'dub',G.dlearn?'📖 Готово':G.derr?'Ещё разок':'🎉 Без ошибок','',t);
+  renderBoard();renderInfo();
+}
+function renderDrillInfo(){
+  const L=REP[G.di],due=repDue().length;
+  document.querySelector('.stats').hidden=false;$('#modeBtn').hidden=true;
+  $('#lineName').textContent=L.g+': '+L.name;
+  $('#stVar').textContent=`${repLearned()}/${REP.length}`;$('#stVar').nextElementSibling.textContent='вариантов выучено';
+  $('#stAcc').textContent=due+'';$('#stAcc').nextElementSibling.textContent='ждут повторения';
+  $('#progTxt').textContent=G.dlearn?'📖 Знакомство':`🧠 По памяти · ошибок: ${G.derr}`;
+  const dot=`<span class="dot" style="background:${G.pos.t==='w'?'#f5f2ea':'#1d1d1d'}"></span>`;
+  $('#turnTxt').innerHTML=G.done?'Вариант завершён':G.lock?dot+'Правильный ход — по стрелке':dot+(G.pos.t===G.uc?'Ваш ход':'Ход соперника…');
+  $('#undoBtn').classList.remove('pulse');$('#undoBtn').disabled=true;
+  $('#endRow').hidden=!G.done;$('#contBtn').hidden=true;
+  $('#nextBtn').textContent=repDue().length||REP.some(x=>!repRec(x.i))?'Дальше ›':'Повторить заранее ›';
+  $('#againBtn').textContent='Этот же ещё раз';
+  $('#hintBtn').disabled=G.done||G.busy;
+}
+ALL.push(REPOP);
 
 // ---------- меню ----------
 const solvedPz=()=>new Set(store.get('pz',[]));
@@ -1472,7 +1644,7 @@ function roadmap(){
 }
 function renderMenu(){
   document.querySelectorAll('#modeSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
-  const html=[roadmap()];
+  const html=[repBlock(),roadmap()];
   const saved=ALL.filter(o=>store.get('save:'+o.id,null));
   if(saved.length){html.push('<div class="group">Незаконченные партии</div>');
     for(const op of saved){const sv=store.get('save:'+op.id);
@@ -1499,7 +1671,9 @@ function renderMenu(){
     html.push(`<button class="card" data-id="${op.id}"><div class="top"><div class="ico w">${op.ico}\uFE0E</div><div class="nm">${op.name}</div></div><div class="ds">${op.desc}</div><div class="pmeta"><span>${ok?'✓ Получилось '+ok+' раз':'Ещё не получилось'}</span><span></span></div></button>`);}
   $('#list').innerHTML=html.join('');
 }
-$('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;
+$('#list').addEventListener('click',e=>{const rb=e.target.closest('[data-rep],[data-repall]');
+  if(rb){if(rb.dataset.repall)openGame(REPOP);else startDrill(rb.dataset.rep==='next'?nextRep():+rb.dataset.rep);return;}
+  const c=e.target.closest('.card');if(!c)return;
   if(c.dataset.puz){const sv=solvedPz();let i=PUZZLES.findIndex((p,k)=>!sv.has(k));openPuzzle(i<0?0:i);return;}
   const op=byId(c.dataset.id);
   if(c.dataset.resume)resumeGame(op);else openGame(op);});
@@ -1614,6 +1788,8 @@ function renderMoves(){
 }
 function lineName(){let n=G.node;while(n){if(n.name)return n.name;n=n.parent;}return '';}
 function renderInfo(){
+  if(G.mode==='drill')return renderDrillInfo();
+  $('#modeBtn').hidden=false;$('#undoBtn').disabled=false;$('#againBtn').textContent='Ещё раз';
   if(G.mode==='puzzle'){const P=PUZZLES[G.pi],sv=solvedPz();document.querySelector('.stats').hidden=false;
     $('#lineName').textContent=P.t;$('#opName').textContent=`Задача ${G.pi+1} из ${PUZZLES.length}`;
     $('#stVar').textContent=`${sv.size}/${PUZZLES.length}`;$('#stAcc').textContent=store.get('pzf',0)+'';
@@ -1679,7 +1855,7 @@ function candHtml(i,sanStr,cls,badge,text,line){
 }
 function renderPos(){
   const el=$('#pos');
-  if(G.mode==='puzzle'||G.done||G.lock||G.busy||G.pos.t!==G.uc){el.innerHTML='';return;}
+  if(G.mode==='puzzle'||G.mode==='drill'||G.done||G.lock||G.busy||G.pos.t!==G.uc){el.innerHTML='';return;}
   G.cands=[];
   const pl=planFor(),parts=[];
   if(pl&&!G.op.fen)parts.push(`<h4>План: ${pl.name}</h4><div class="plan"><b>Вы:</b> ${pl.P[G.uc]}</div><div class="plan"><b>Соперник:</b> ${pl.P[other(G.uc)]}</div>`);
@@ -1724,6 +1900,7 @@ function userTurn(){
 }
 async function onUserMove(m,anim){
   if(G.mode==='puzzle')return puzzleMove(m,anim);
+  if(G.mode==='drill')return drillMove(m,anim);
   if(G.free)return freeUserMove(m,anim);
   const before=G.pos,list=legal(before),str=san(before,m,list);
   const child=G.node.kids.find(k=>normSan(k.san)===normSan(str));
@@ -1937,7 +2114,7 @@ async function puzzleMove(m,anim){
   G.busy=false;renderBoard();renderInfo();
 }
 function undo(){
-  if(G.busy)return;
+  if(G.busy||G.mode==='drill')return;
   clearTimeout(G.timer);
   if(!G.hist.length)return;
   let h;
@@ -1952,6 +2129,7 @@ function undo(){
 function hint(){
   if(G.busy||G.done)return;
   if(G.lock){addEntry('info','Подсказка','','Сначала верните ход кнопкой «↶ Назад».');return;}
+  if(G.mode==='drill')return drillHint();
   if(G.mode==='puzzle'){const m=findMove(G.pos,PUZZLES[G.pi].sol[G.step]);G.fails++;G.arrows=[{from:m.from,to:m.to}];renderBoard();addEntry('info','💡 Подсказка','','Зелёная стрелка показывает решение.');return;}
   if(G.free){const m=engineMove(G.pos);if(!m)return;G.arrows=[{from:m.from,to:m.to}];renderBoard();
     addEntry('info','💡 Подсказка','',`Компьютер советует: <b>${ru(san(G.pos,m))}</b>.`);return;}
@@ -1980,9 +2158,9 @@ function openGame(op){
 $('#backBtn').onclick=()=>{clearTimeout(G.timer);G.mode=null;$('#game').hidden=true;$('#menu').hidden=false;renderMenu();};
 $('#undoBtn').onclick=undo;
 $('#hintBtn').onclick=hint;
-$('#againBtn').onclick=()=>G.mode==='puzzle'?openPuzzle(G.pi):restart();
-$('#nextBtn').onclick=()=>G.mode==='puzzle'?openPuzzle((G.pi+1)%PUZZLES.length):restart();
-$('#restartBtn').onclick=()=>G.mode==='puzzle'?openPuzzle(G.pi):restart();
+$('#againBtn').onclick=()=>G.mode==='drill'?startDrill(G.di):G.mode==='puzzle'?openPuzzle(G.pi):restart();
+$('#nextBtn').onclick=()=>G.mode==='drill'?startDrill(G.dlearn?G.di:nextRep()):G.mode==='puzzle'?openPuzzle((G.pi+1)%PUZZLES.length):restart();
+$('#restartBtn').onclick=()=>G.mode==='drill'?startDrill(G.di):G.mode==='puzzle'?openPuzzle(G.pi):restart();
 $('#contBtn').onclick=startFree;
 $('#modeBtn').onclick=()=>{MODE=MODE==='learn'?'train':'learn';store.set('mode',MODE);
   addEntry('info',MODE==='learn'?'📖 Режим обучения':'🎯 Режим тренировки','',MODE==='learn'?'Зелёные стрелки показывают ход по теории.':'Стрелок нет — вспоминайте сами. Считается точность с первой попытки.');
