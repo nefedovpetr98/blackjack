@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пепельный путь">
+<meta name="theme-color" content="#0d0b0a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Пепельный путь</title>
+<style>
+:root{--bg:#0d0b0a;--panel:#1b1613;--line:#3a2d24;--gold:#d2ad62;--ember:#e2652a;--blood:#a3231f;--pois:#6fcf4f;--txt:#eadfca;--dim:#9c8f7a;--blue:#5b8fd6;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;padding-top:var(--sat);padding-bottom:var(--sab)}
+.scr.on{display:flex}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:normal}
+.btn{background:linear-gradient(#3b2a1e,#24180f);border:1px solid #7a5a35;border-radius:10px;padding:12px 18px;color:var(--txt);font-size:16px;box-shadow:0 2px 0 #000,inset 0 1px 0 #6b4c2e}
+.btn:active{transform:translateY(1px)}
+.btn.gold{border-color:var(--gold);color:#ffe7b0}
+.btn.red{background:linear-gradient(#6b1b16,#3b0e0b);border-color:#b8432f}
+.btn[disabled]{opacity:.4}
+.ash{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 120%,rgba(226,101,42,.25),transparent 60%),radial-gradient(ellipse at 50% -20%,rgba(90,20,15,.35),transparent 60%)}
+/* title */
+#title{align-items:center;justify-content:center;text-align:center;gap:14px;background:radial-gradient(ellipse at 50% 110%,#5a1d0c 0%,#1a0f0a 45%,#0a0807 100%)}
+#title h1{font-size:44px;margin:0;color:#f3d79b;text-shadow:0 0 24px rgba(226,101,42,.6),0 2px 0 #000;letter-spacing:1px}
+#title .sub{color:var(--dim);max-width:320px;line-height:1.45;font-size:15px}
+.embers{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.embers i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ff8a3d;box-shadow:0 0 6px #ff6a1a;animation:rise linear infinite;opacity:.8}
+@keyframes rise{to{transform:translateY(-110vh) translateX(30px);opacity:0}}
+.heroes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+.hero{width:160px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.hero .em{font-size:54px;filter:drop-shadow(0 0 10px rgba(226,101,42,.5))}
+.hero b{display:block;font-family:Georgia,serif;font-size:19px;color:var(--gold);margin:4px 0}
+.hero small{color:var(--dim);font-size:12.5px;line-height:1.35;display:block;min-height:68px}
+/* top bar */
+.top{display:flex;align-items:center;gap:8px;padding:6px 10px;background:linear-gradient(#1d1510,#120d0a);border-bottom:1px solid var(--line);font-size:14px;z-index:5;position:relative;min-height:44px}
+.top .it{display:flex;align-items:center;gap:3px;white-space:nowrap}
+.top .hp{color:#ff7b6b}.top .gd{color:var(--gold)}.top .sn{color:#b58bff}
+.top .sp{flex:1}
+.pots{display:flex;gap:4px}
+.pot{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#100c09;display:flex;align-items:center;justify-content:center;font-size:17px;padding:0}
+.top .ib{background:none;border:1px solid var(--line);border-radius:8px;padding:4px 7px;font-size:14px}
+.relics{display:flex;gap:4px;padding:4px 10px;overflow-x:auto;background:#0f0b09;border-bottom:1px solid #241b15;min-height:32px;z-index:5;position:relative}
+.relic{font-size:18px;width:28px;height:28px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(#3a2a1c,#15100c);border:1px solid #5a4329;padding:0}
+/* map */
+#map .mapwrap{flex:1;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch}
+#map .acthd{text-align:center;padding:10px 0 2px;color:var(--gold);font-family:Georgia,serif;font-size:20px}
+.mnode{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #4a3a2c;background:#16110d;font-size:21px;display:flex;align-items:center;justify-content:center;padding:0;z-index:2}
+.mnode.done{opacity:.45;border-color:#6b5a3a}
+.mnode.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(210,173,98,.25)}
+.mnode.avail{border-color:var(--ember);box-shadow:0 0 14px rgba(226,101,42,.7);animation:pulse 1.2s infinite}
+.mnode.boss{width:74px;height:74px;margin:-37px 0 0 -37px;font-size:38px;border-color:#8b1a1a}
+@keyframes pulse{50%{transform:scale(1.12)}}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:12px;color:var(--dim);padding:6px}
+/* combat */
+#combat{background:#0c0907}
+#combat .field{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden}
+.bgfx{position:absolute;inset:0;z-index:0}
+.act1 .bgfx{background:radial-gradient(ellipse at 50% 100%,rgba(140,60,20,.35),transparent 65%),linear-gradient(#1a120d,#0c0907 70%)}
+.act2 .bgfx{background:radial-gradient(ellipse at 50% 0%,rgba(80,70,140,.3),transparent 60%),linear-gradient(#12101a,#0a0909 70%)}
+.act3 .bgfx{background:radial-gradient(ellipse at 50% 30%,rgba(150,15,25,.35),transparent 65%),linear-gradient(#170708,#060404 70%)}
+.enemies{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px 6px 0;flex:1;flex-wrap:nowrap}
+.en{flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center;position:relative;transition:transform .15s}
+.en.dead{opacity:0;transform:scale(.6);transition:all .5s;pointer-events:none}
+.en.tgt .art{box-shadow:0 0 0 3px var(--ember),0 0 22px rgba(226,101,42,.8)}
+.en.foc .art{box-shadow:0 0 0 2px var(--gold)}
+.intent{min-height:30px;display:flex;align-items:center;gap:3px;font-weight:700;font-size:15px;background:rgba(0,0,0,.5);border:1px solid #3b2c22;border-radius:14px;padding:2px 8px;margin-bottom:4px;white-space:nowrap}
+.intent .atk{color:#ff6b55}.intent .def{color:#8fb8ff}.intent .buf{color:#ffd36b}.intent .deb{color:#c58bff}
+.art{width:clamp(76px,26vw,116px);height:clamp(76px,26vw,116px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(44px,14vw,66px);background:radial-gradient(circle at 50% 40%,#3a2418,#140c08 70%);border:2px solid #4b3424;filter:saturate(.75);position:relative}
+.art span{filter:drop-shadow(0 0 10px rgba(255,80,30,.55)) sepia(.25)}
+.big .art{width:clamp(110px,36vw,150px);height:clamp(110px,36vw,150px);font-size:clamp(70px,22vw,96px)}
+.ename{font-family:Georgia,serif;font-size:13px;color:#e8cfa0;margin-top:3px;text-align:center;line-height:1.1}
+.hpbar{width:92%;height:12px;background:#2a0d0b;border:1px solid #000;border-radius:7px;position:relative;margin-top:3px;overflow:hidden}
+.hpbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#d33a2c,#8a1610);transition:width .3s}
+.hpbar.pz i{background:linear-gradient(#7fd85f,#3b8a24)}
+.hpbar b{position:absolute;inset:0;font-size:10px;line-height:11px;text-align:center;color:#fff;text-shadow:0 1px 1px #000}
+.blk{position:absolute;left:-6px;top:-4px;z-index:3;background:#2c4d80;border:2px solid #9cc0ff;color:#fff;border-radius:50% 50% 45% 45%;min-width:28px;height:28px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sts{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:3px;min-height:20px}
+.sts span{font-size:11px;background:rgba(0,0,0,.55);border:1px solid #3a2d24;border-radius:6px;padding:0 3px;line-height:17px;white-space:nowrap}
+.player{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:6px 10px;background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.player .pav{font-size:38px;width:56px;height:56px;border-radius:50%;background:radial-gradient(#3a2418,#140c08);border:2px solid #6b4c2e;display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto}
+.player .pinfo{flex:1;min-width:0}
+.player .hpbar{width:100%;height:16px}.player .hpbar b{font-size:12px;line-height:15px}
+.player .sts{justify-content:flex-start}
+.orb{width:56px;height:56px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 40% 35%,#ffd27a,#e2652a 45%,#7a2408 80%);border:2px solid #ffcc80;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#2b0d02;box-shadow:0 0 18px rgba(226,101,42,.6)}
+.orb.zero{filter:grayscale(.8) brightness(.6)}
+.hand{position:relative;height:190px;z-index:4;flex:0 0 auto}
+.cbar{display:flex;align-items:center;gap:8px;padding:6px 10px 8px;z-index:5;position:relative;background:#0a0806}
+.pile{background:#15100c;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px}
+.cbar .sp{flex:1}
+.hint{position:absolute;left:0;right:0;top:-26px;text-align:center;color:#ffcf8a;font-size:13px;text-shadow:0 1px 2px #000;pointer-events:none}
+/* card */
+.card{position:absolute;width:var(--cw,96px);height:calc(var(--cw,96px)*1.42);border-radius:9px;background:#221a14;border:2px solid #6b5236;box-shadow:0 4px 10px rgba(0,0,0,.7);transition:transform .18s,left .18s,top .18s;display:flex;flex-direction:column;overflow:hidden;color:var(--txt);padding:0;text-align:center;transform-origin:50% 100%}
+.card.static{position:relative}
+.card .cimg{height:38%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw,96px)*.3);border-bottom:1px solid rgba(0,0,0,.6)}
+.card.atk{border-color:#8f3a28}.card.atk .cimg{background:radial-gradient(#5c2216,#1e0c08)}
+.card.skl{border-color:#3e5f86}.card.skl .cimg{background:radial-gradient(#203a58,#0c1520)}
+.card.pow{border-color:#7a4fa8}.card.pow .cimg{background:radial-gradient(#432a62,#150c20)}
+.card.cur{border-color:#2b3a2a;background:#141814}.card.cur .cimg{background:radial-gradient(#253222,#090c08)}
+.card.r3{box-shadow:0 0 0 1px #d2ad62,0 4px 10px rgba(0,0,0,.7)}
+.card.r2{box-shadow:0 0 0 1px #6f9fd8,0 4px 10px rgba(0,0,0,.7)}
+.card .cn{font-family:Georgia,serif;font-size:calc(var(--cw,96px)*.115);padding:3px 2px 1px;line-height:1.1;color:#f1dfb8;min-height:2.2em;display:flex;align-items:center;justify-content:center}
+.card.up .cn{color:#9df07a}
+.card .cd{font-size:calc(var(--cw,96px)*.09);line-height:1.2;padding:0 3px 2px;word-break:break-word;color:#e6dac4;flex:1;display:flex;align-items:center;justify-content:center}
+.card .ct{font-size:calc(var(--cw,96px)*.08);color:var(--dim);padding-bottom:2px}
+.card .cc{position:absolute;left:2px;top:2px;width:calc(var(--cw,96px)*.25);height:calc(var(--cw,96px)*.25);border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd27a,#d0541f 55%,#6a1f06);border:1px solid #ffcf8f;color:#2b0d02;font-weight:800;font-size:calc(var(--cw,96px)*.15);display:flex;align-items:center;justify-content:center}
+.card.np .cc{filter:grayscale(1) brightness(.7)}
+.card.np{filter:brightness(.72)}
+.card.sel{z-index:50!important;filter:none}
+.cards-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:10px}
+.cards-grid .card{--cw:104px}
+/* panels */
+.pane{flex:1;overflow-y:auto;padding:14px 14px 30px;text-align:center;position:relative;z-index:1}
+.pane h2{color:var(--gold);margin:6px 0 10px;font-size:26px}
+.pane p{line-height:1.5;color:#dccfb6}
+.evart{font-size:72px;filter:drop-shadow(0 0 14px rgba(226,101,42,.5));margin:4px 0}
+.opts{display:flex;flex-direction:column;gap:9px;max-width:440px;margin:14px auto 0}
+.opt{text-align:left;padding:12px 14px;border-radius:10px;background:#1c1510;border:1px solid #6b5236;font-size:15px;line-height:1.35}
+.opt small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.opt[disabled]{opacity:.4}
+.rw{display:flex;align-items:center;gap:10px;max-width:420px;margin:8px auto;padding:12px 14px;border-radius:10px;background:#1c1510;border:1px solid #6b5236;font-size:15px;text-align:left;width:100%}
+.rw .ri{font-size:24px}
+.shopgrid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sitem{display:flex;flex-direction:column;align-items:center;gap:4px}
+.price{color:var(--gold);font-size:14px}
+.price.no{color:#a55}
+.sitem.relicitem{width:96px;background:#1c1510;border:1px solid #6b5236;border-radius:10px;padding:8px 4px;font-size:12px}
+.sitem.relicitem .ic{font-size:30px}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(5,3,2,.86);z-index:100;display:none;flex-direction:column;padding-top:var(--sat);padding-bottom:var(--sab)}
+.ov.on{display:flex}
+.ov .ovh{display:flex;align-items:center;padding:10px 12px;gap:10px;border-bottom:1px solid var(--line)}
+.ov .ovh h3{flex:1;margin:0;color:var(--gold);font-size:19px}
+.ov .ovb{flex:1;overflow-y:auto}
+.pop{position:fixed;z-index:120;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,90vw);background:#1b1410;border:1px solid var(--gold);border-radius:14px;padding:16px;box-shadow:0 10px 40px #000;display:none;text-align:left;line-height:1.45;font-size:14.5px;max-height:80vh;overflow-y:auto}
+.pop.on{display:block}
+.pop h4{margin:0 0 6px;color:var(--gold);font-family:Georgia,serif;font-size:18px;font-weight:normal}
+.pop .row{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+.popbg{position:fixed;inset:0;z-index:110;display:none;background:rgba(0,0,0,.45)}
+.popbg.on{display:block}
+.toast{position:fixed;left:50%;top:34%;transform:translateX(-50%);background:rgba(20,12,8,.95);border:1px solid var(--ember);color:#ffd3a8;padding:8px 14px;border-radius:10px;z-index:200;font-size:14px;pointer-events:none;opacity:0;transition:opacity .2s;text-align:center;max-width:85vw}
+.toast.on{opacity:1}
+.fx{position:fixed;z-index:150;pointer-events:none;font-weight:900;font-size:26px;text-shadow:0 2px 0 #000,0 0 8px #000;animation:fl 0.9s ease-out forwards}
+@keyframes fl{0%{transform:translate(-50%,0) scale(.6);opacity:0}15%{transform:translate(-50%,-10px) scale(1.25);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
+.shake{animation:shk .3s}
+@keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.lunge{animation:lng .35s}
+@keyframes lng{40%{transform:translateY(22px) scale(1.06)}}
+.flash{animation:fls .35s}
+@keyframes fls{30%{background:rgba(200,30,20,.35)}}
+.banner{position:fixed;left:0;right:0;top:40%;text-align:center;font-family:Georgia,serif;font-size:30px;color:#ffd79a;text-shadow:0 0 20px #e2652a,0 2px 0 #000;z-index:140;pointer-events:none;opacity:0;transition:opacity .25s;background:linear-gradient(90deg,transparent,rgba(0,0,0,.75),transparent);padding:12px 0}
+.banner.on{opacity:1}
+.story{max-width:440px;margin:0 auto;font-family:Georgia,serif;font-size:17px;line-height:1.6;color:#e5d6b8}
+.stat{display:flex;justify-content:space-between;max-width:320px;margin:4px auto;border-bottom:1px dashed #3a2d24;padding:4px 0}
+</style>
+</head>
+<body>
+<div class="ash"></div>
+
+<div id="title" class="scr on">
+  <div class="embers" id="embers"></div>
+  <div style="font-size:64px;filter:drop-shadow(0 0 16px rgba(226,101,42,.8))">🕯️</div>
+  <h1>Пепельный путь</h1>
+  <div class="sub">Мир сгорел. По дороге из пепла идёт тот, кому больше нечего терять. В конце пути спит бог. Говорят, разбудивший его получит всё — или потеряет душу.</div>
+  <div id="titleBtns" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;z-index:1"></div>
+  <div id="records" style="color:var(--dim);font-size:13px;z-index:1"></div>
+</div>
+
+<div id="heroSel" class="scr">
+  <div class="pane">
+    <h2>Кто идёт по пеплу?</h2>
+    <div class="heroes" id="heroList"></div>
+    <div style="margin-top:22px"><button class="btn" onclick="show('title')">Назад</button></div>
+  </div>
+</div>
+
+<div id="map" class="scr">
+  <div class="top" id="top_map"></div>
+  <div class="relics" id="rel_map"></div>
+  <div class="mapwrap" id="mapwrap"></div>
+</div>
+
+<div id="combat" class="scr">
+  <div class="top" id="top_combat"></div>
+  <div class="relics" id="rel_combat"></div>
+  <div class="field" id="field">
+    <div class="bgfx"></div>
+    <div class="enemies" id="enemies"></div>
+    <div class="player" id="player"></div>
+  </div>
+  <div class="hand" id="hand"><div class="hint" id="hint"></div></div>
+  <div class="cbar">
+    <button class="pile" onclick="viewPile('draw')" id="drawBtn">Колода</button>
+    <button class="pile" onclick="viewPile('disc')" id="discBtn">Сброс</button>
+    <button class="pile" onclick="viewPile('exh')" id="exhBtn" style="display:none">Сожжено</button>
+    <span class="sp"></span>
+    <button class="btn red" id="endBtn" onclick="endTurn()">Конец хода</button>
+  </div>
+</div>
+
+<div id="panel" class="scr">
+  <div class="top" id="top_panel"></div>
+  <div class="relics" id="rel_panel"></div>
+  <div class="pane" id="pane"></div>
+</div>
+
+<div class="ov" id="ov"><div class="ovh"><h3 id="ovt"></h3><button class="btn" onclick="closeOv()">Закрыть</button></div><div class="ovb"><div class="cards-grid" id="ovb"></div></div></div>
+<div class="popbg" id="popbg" onclick="closePop()"></div>
+<div class="pop" id="pop"></div>
+<div class="toast" id="toast"></div>
+<div class="banner" id="banner"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const rnd=n=>Math.floor(Math.random()*n);
+const rr=(a,b)=>a+rnd(b-a+1);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const FAST=/[?&]fast/.test(location.search);
+const sleep=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
+const SAVE='ashpath_save_v1',REC='ashpath_rec_v1';
+
+/* ===================== DATA ===================== */
+const ST={
+ str:['💪','Сила','Урон атак больше на {n}.'],
+ dex:['🦶','Ловкость','Броня от карт больше на {n}.'],
+ vuln:['💔','Уязвимость','Получает на 50% больше урона от атак. Ходов: {n}.'],
+ weak:['🥀','Слабость','Наносит на 25% меньше урона атаками. Ходов: {n}.'],
+ frail:['🧱','Хрупкость','Получает на 25% меньше брони от карт. Ходов: {n}.'],
+ poison:['☠️','Яд','В начале хода теряет {n} здоровья (броня не спасает), затем яд уменьшается на 1.'],
+ thorns:['🌵','Шипы','Кто бьёт атакой, получает {n} урона.'],
+ ritual:['🔥','Ритуал','В конце хода получает {n} силы.'],
+ metal:['⛓️','Стальная кожа','В конце хода получает {n} брони.'],
+ demon:['😈','Демоническая форма','В начале хода получает {n} силы.'],
+ noxious:['☁️','Миазмы','В начале хода накладывает {n} яда на всех врагов.'],
+ rage:['😡','Ярость','В этом ходу каждая сыгранная атака даёт {n} брони.'],
+ barricade:['🏰','Баррикада','Броня не исчезает в начале хода.'],
+ blur:['👻','Морок','Броня не исчезает в начале следующих ходов: {n}.'],
+ intan:['🌫️','Бесплотность','Любой урон и потеря здоровья снижаются до 1. Ходов: {n}.'],
+ nb:['⏭️','Запас брони','В начале следующего хода получает {n} брони.'],
+ envenom:['🐍','Ядовитые клинки','Каждая атака, пробившая броню, накладывает {n} яда.'],
+ after:['👥','Послеобраз','Каждая сыгранная карта даёт {n} брони.'],
+ pact:['🩸','Тёмный договор','В начале хода: +{n} энергии, но −3 здоровья.'],
+ tstr:['⚡','Боевой раж','Временная сила до конца хода: {n}.'],
+ enrage:['💢','Ярость зверя','Когда вы играете навык, получает {n} силы.'],
+};
+// card: n name, t type(atk/skl/pow/cur), r rarity(0 base,1,2,3), k class(m,w,n,c), c cost, cu upgraded cost, ic icon, d desc(u), f effect(g,u,t), x exhaust, eth ethereal, tg needs target
+const CARDS={
+ // ===== Наёмник =====
+ m_strike:{n:'Удар',t:'atk',r:0,k:'m',c:1,ic:'🗡️',tg:1,d:u=>`Нанести ${u?9:6} урона.`,f:(g,u,t)=>g.atk(t,u?9:6)},
+ m_defend:{n:'Защита',t:'skl',r:0,k:'m',c:1,ic:'🛡️',d:u=>`Получить ${u?8:5} брони.`,f:(g,u)=>g.blk(u?8:5)},
+ m_bash:{n:'Сокрушение',t:'atk',r:0,k:'m',c:2,ic:'🔨',tg:1,d:u=>`Нанести ${u?10:8} урона. Наложить ${u?3:2} уязвимости.`,f:(g,u,t)=>{g.atk(t,u?10:8);g.ap(t,'vuln',u?3:2)}},
+ m_cleave:{n:'Размах',t:'atk',r:1,k:'m',c:1,ic:'🌙',d:u=>`Нанести ${u?11:8} урона ВСЕМ врагам.`,f:(g,u)=>g.atkAll(u?11:8)},
+ m_twin:{n:'Двойной удар',t:'atk',r:1,k:'m',c:1,ic:'⚔️',tg:1,d:u=>`Нанести ${u?7:5} урона 2 раза.`,f:(g,u,t)=>g.atk(t,u?7:5,2)},
+ m_shieldbash:{n:'Удар щитом',t:'atk',r:1,k:'m',c:1,cu:0,ic:'🛡️',tg:1,d:u=>`Нанести урон, равный вашей броне.`,f:(g,u,t)=>g.atk(t,g.P.block)},
+ m_iron:{n:'Железная воля',t:'skl',r:1,k:'m',c:1,ic:'🪖',d:u=>`Получить ${u?11:8} брони. Взять 1 карту.`,f:(g,u)=>{g.blk(u?11:8);g.draw(1)}},
+ m_trip:{n:'Подсечка',t:'atk',r:1,k:'m',c:1,ic:'🦵',tg:1,d:u=>`Нанести ${u?8:6} урона. Наложить ${u?2:1} слабости.`,f:(g,u,t)=>{g.atk(t,u?8:6);g.ap(t,'weak',u?2:1)}},
+ m_rally:{n:'Боевой клич',t:'skl',r:1,k:'m',c:0,ic:'📣',d:u=>`Получить ${u?4:2} силы до конца хода.`,f:(g,u)=>g.me('tstr',u?4:2)},
+ m_heavy:{n:'Тяжёлый удар',t:'atk',r:1,k:'m',c:2,ic:'🪓',tg:1,d:u=>`Нанести 14 урона. Сила действует ×${u?5:3}.`,f:(g,u,t)=>g.atk(t,14+((g.P.st.str||0)+(g.P.st.tstr||0))*(u?4:2))},
+ m_brace:{n:'Стойка',t:'skl',r:1,k:'m',c:1,ic:'🧱',d:u=>`Получить ${u?8:6} брони. В следующем ходу ещё ${u?6:4}.`,f:(g,u)=>{g.blk(u?8:6);g.me('nb',u?6:4)}},
+ m_pommel:{n:'Удар рукоятью',t:'atk',r:1,k:'m',c:1,ic:'🥊',tg:1,d:u=>`Нанести ${u?10:9} урона. Взять ${u?2:1} карт${u?'ы':'у'}.`,f:(g,u,t)=>{g.atk(t,u?10:9);g.draw(u?2:1)}},
+ m_wild:{n:'Безрассудство',t:'atk',r:1,k:'m',c:0,ic:'💥',tg:1,d:u=>`Нанести ${u?10:7} урона. Положить «Рану» в сброс.`,f:(g,u,t)=>{g.atk(t,u?10:7);g.add('c_wound','disc')}},
+ m_bloodlet:{n:'Кровопускание',t:'skl',r:2,k:'m',c:0,ic:'🩸',d:u=>`Потерять 3 здоровья. Получить ${u?3:2} энергии.`,f:(g,u)=>{g.lose(3);g.en(u?3:2)}},
+ m_rage:{n:'Ярость',t:'skl',r:2,k:'m',c:0,ic:'😡',d:u=>`В этом ходу каждая атака даёт ${u?5:3} брони.`,f:(g,u)=>g.me('rage',u?5:3)},
+ m_whirl:{n:'Вихрь',t:'atk',r:2,k:'m',c:'X',ic:'🌪️',d:u=>`Нанести ${u?8:5} урона ВСЕМ врагам X раз.`,f:(g,u)=>{for(let i=0;i<g.X;i++)g.atkAll(u?8:5)}},
+ m_inflame:{n:'Воспламенение',t:'pow',r:2,k:'m',c:1,ic:'🔥',d:u=>`Получить ${u?3:2} силы.`,f:(g,u)=>g.me('str',u?3:2)},
+ m_metal:{n:'Стальная кожа',t:'pow',r:2,k:'m',c:1,ic:'⛓️',d:u=>`В конце каждого хода получать ${u?4:3} брони.`,f:(g,u)=>g.me('metal',u?4:3)},
+ m_uppercut:{n:'Апперкот',t:'atk',r:2,k:'m',c:2,ic:'👊',tg:1,d:u=>`Нанести 13 урона. Наложить ${u?2:1} слабости и ${u?2:1} уязвимости.`,f:(g,u,t)=>{g.atk(t,13);g.ap(t,'weak',u?2:1);g.ap(t,'vuln',u?2:1)}},
+ m_carnage:{n:'Бойня',t:'atk',r:2,k:'m',c:2,ic:'🩸',tg:1,eth:1,d:u=>`Эфемерная. Нанести ${u?28:20} урона.`,f:(g,u,t)=>g.atk(t,u?28:20)},
+ m_second:{n:'Второе дыхание',t:'skl',r:2,k:'m',c:1,ic:'💨',d:u=>`Сжечь все не-атаки в руке. ${u?7:5} брони за каждую.`,f:(g,u)=>{const n=g.exhaustHand(c=>CARDS[c.id].t!=='atk');g.blk((u?7:5)*n,true)}},
+ m_entrench:{n:'Окоп',t:'skl',r:2,k:'m',c:2,cu:1,ic:'🏚️',d:u=>`Удвоить вашу броню.`,f:(g,u)=>{g.P.block*=2}},
+ m_flame:{n:'Огненный барьер',t:'skl',r:2,k:'m',c:2,ic:'🔥',d:u=>`Получить ${u?16:12} брони и ${u?4:3} шипов до конца боя.`,f:(g,u)=>{g.blk(u?16:12);g.me('thorns',u?4:3)}},
+ m_disarm:{n:'Обезоружить',t:'skl',r:2,k:'m',c:1,ic:'🤚',tg:1,x:1,d:u=>`Враг теряет ${u?3:2} силы. Сжечь.`,f:(g,u,t)=>g.ap(t,'str',-(u?3:2))},
+ m_feed:{n:'Пожирание',t:'atk',r:3,k:'m',c:1,ic:'🧛',tg:1,x:1,d:u=>`Нанести ${u?12:10} урона. Если враг умер: +${u?4:3} к макс. здоровью. Сжечь.`,f:(g,u,t)=>{g.atk(t,u?12:10);if(t.hp<=0){S.mhp+=u?4:3;g.P.mhp=S.mhp;g.heal(u?4:3);g.toast('Макс. здоровье +'+(u?4:3))}}},
+ m_demon:{n:'Демоническая форма',t:'pow',r:3,k:'m',c:3,ic:'😈',d:u=>`В начале каждого хода получать ${u?3:2} силы.`,f:(g,u)=>g.me('demon',u?3:2)},
+ m_barricade:{n:'Баррикада',t:'pow',r:3,k:'m',c:3,cu:2,ic:'🏰',d:u=>`Броня больше не исчезает в начале хода.`,f:(g,u)=>g.me('barricade',1)},
+ m_impervious:{n:'Неуязвимость',t:'skl',r:3,k:'m',c:2,ic:'✨',x:1,d:u=>`Получить ${u?40:30} брони. Сжечь.`,f:(g,u)=>g.blk(u?40:30)},
+ m_bludgeon:{n:'Молот',t:'atk',r:3,k:'m',c:3,ic:'🔨',tg:1,d:u=>`Нанести ${u?42:32} урона.`,f:(g,u,t)=>g.atk(t,u?42:32)},
+ m_reaper:{n:'Жнец',t:'atk',r:3,k:'m',c:2,ic:'🌾',x:1,d:u=>`Нанести ${u?5:4} урона всем. Вылечить столько, сколько прошло сквозь броню. Сжечь.`,f:(g,u)=>{const d=g.atkAll(u?5:4);g.heal(d)}},
+ m_offering:{n:'Жертва',t:'skl',r:3,k:'m',c:0,ic:'🕯️',x:1,d:u=>`Потерять 6 здоровья. +2 энергии, взять ${u?5:3} карт${u?'':'ы'}. Сжечь.`,f:(g,u)=>{g.lose(6);g.en(2);g.draw(u?5:3)}},
+ m_limit:{n:'Предел',t:'skl',r:3,k:'m',c:1,ic:'💢',x:1,d:u=>`Удвоить вашу силу.${u?'':' Сжечь.'}`,f:(g,u)=>{const s=g.P.st.str||0;if(s>0)g.me('str',s)},xu:0},
+ // ===== Ведьма =====
+ w_strike:{n:'Удар',t:'atk',r:0,k:'w',c:1,ic:'🔪',tg:1,d:u=>`Нанести ${u?9:6} урона.`,f:(g,u,t)=>g.atk(t,u?9:6)},
+ w_defend:{n:'Защита',t:'skl',r:0,k:'w',c:1,ic:'🧥',d:u=>`Получить ${u?8:5} брони.`,f:(g,u)=>g.blk(u?8:5)},
+ w_hex:{n:'Сглаз',t:'atk',r:0,k:'w',c:0,ic:'🧿',tg:1,d:u=>`Нанести ${u?4:3} урона. Наложить ${u?2:1} слабости.`,f:(g,u,t)=>{g.atk(t,u?4:3);g.ap(t,'weak',u?2:1)}},
+ w_poison:{n:'Отрава',t:'skl',r:0,k:'w',c:1,ic:'🧪',tg:1,d:u=>`Наложить ${u?7:5} яда.`,f:(g,u,t)=>g.ap(t,'poison',u?7:5)},
+ w_dagger:{n:'Кинжал',t:'atk',r:1,k:'w',c:1,ic:'🗡️',tg:1,d:u=>`Нанести ${u?12:9} урона.`,f:(g,u,t)=>g.atk(t,u?12:9)},
+ w_fan:{n:'Веер игл',t:'atk',r:1,k:'w',c:1,ic:'🪡',d:u=>`Нанести ${u?4:3} урона и наложить ${u?3:2} яда ВСЕМ.`,f:(g,u)=>{g.atkAll(u?4:3);g.apAll('poison',u?3:2)}},
+ w_backflip:{n:'Отскок',t:'skl',r:1,k:'w',c:1,ic:'🤸',d:u=>`Получить ${u?8:5} брони. Взять 2 карты.`,f:(g,u)=>{g.blk(u?8:5);g.draw(2)}},
+ w_insight:{n:'Прозрение',t:'skl',r:1,k:'w',c:0,ic:'👁️',x:1,d:u=>`Взять ${u?3:2} карты. Сжечь.`,f:(g,u)=>g.draw(u?3:2)},
+ w_slice:{n:'Порез',t:'atk',r:1,k:'w',c:0,ic:'🩹',tg:1,d:u=>`Нанести ${u?8:5} урона.`,f:(g,u,t)=>g.atk(t,u?8:5)},
+ w_rot:{n:'Порча',t:'skl',r:1,k:'w',c:1,ic:'🕸️',tg:1,d:u=>`Наложить ${u?2:1} слабости и ${u?3:2} уязвимости.`,f:(g,u,t)=>{g.ap(t,'weak',u?2:1);g.ap(t,'vuln',u?3:2)}},
+ w_dodge:{n:'Уклон',t:'skl',r:1,k:'w',c:1,ic:'💨',d:u=>`Получить ${u?6:4} брони. В следующем ходу ещё ${u?6:4}.`,f:(g,u)=>{g.blk(u?6:4);g.me('nb',u?6:4)}},
+ w_drain:{n:'Высасывание',t:'atk',r:1,k:'w',c:1,ic:'🩸',tg:1,d:u=>`Нанести ${u?7:5} урона. Вылечить ${u?4:3}.`,f:(g,u,t)=>{g.atk(t,u?7:5);g.heal(u?4:3)}},
+ w_quick:{n:'Быстрый укол',t:'atk',r:1,k:'w',c:1,ic:'⚡',tg:1,d:u=>`Нанести ${u?10:7} урона. Взять 1 карту.`,f:(g,u,t)=>{g.atk(t,u?10:7);g.draw(1)}},
+ w_catalyst:{n:'Катализатор',t:'skl',r:2,k:'w',c:1,ic:'⚗️',tg:1,x:1,d:u=>`${u?'Утроить':'Удвоить'} яд на враге. Сжечь.`,f:(g,u,t)=>{const p=t.st.poison||0;if(p)g.ap(t,'poison',p*(u?2:1))}},
+ w_noxious:{n:'Миазмы',t:'pow',r:2,k:'w',c:1,ic:'☁️',d:u=>`В начале хода накладывать ${u?3:2} яда на всех врагов.`,f:(g,u)=>g.me('noxious',u?3:2)},
+ w_footwork:{n:'Танец теней',t:'pow',r:2,k:'w',c:1,ic:'🦶',d:u=>`Получить ${u?3:2} ловкости.`,f:(g,u)=>g.me('dex',u?3:2)},
+ w_bounce:{n:'Прыгающий флакон',t:'skl',r:2,k:'w',c:2,ic:'🧴',d:u=>`Наложить 3 яда на случайного врага ${u?4:3} раза.`,f:(g,u)=>{for(let i=0;i<(u?4:3);i++){const e=g.randEnemy();if(e)g.ap(e,'poison',3)}}},
+ w_cripple:{n:'Калечащее облако',t:'skl',r:2,k:'w',c:2,ic:'🌫️',x:1,d:u=>`Наложить ${u?7:4} яда и 2 слабости ВСЕМ. Сжечь.`,f:(g,u)=>{g.apAll('poison',u?7:4);g.apAll('weak',2)}},
+ w_blur:{n:'Морок',t:'skl',r:2,k:'w',c:1,ic:'👻',d:u=>`Получить ${u?8:5} брони. Броня не исчезнет в начале следующего хода.`,f:(g,u)=>{g.blk(u?8:5);g.me('blur',1)}},
+ w_skewer:{n:'Шампур',t:'atk',r:2,k:'w',c:'X',ic:'🍢',tg:1,d:u=>`Нанести ${u?10:7} урона X раз.`,f:(g,u,t)=>g.atk(t,u?10:7,g.X)},
+ w_envenom:{n:'Ядовитые клинки',t:'pow',r:2,k:'w',c:2,cu:1,ic:'🐍',d:u=>`Каждая атака, пробившая броню, накладывает 1 яд.`,f:(g,u)=>g.me('envenom',1)},
+ w_weakall:{n:'Проклятие немощи',t:'skl',r:2,k:'w',c:1,ic:'🥀',d:u=>`Наложить ${u?3:2} слабости ВСЕМ врагам.`,f:(g,u)=>g.apAll('weak',u?3:2)},
+ w_flurry:{n:'Шквал',t:'atk',r:2,k:'w',c:1,ic:'🌀',tg:1,d:u=>`Нанести ${u?3:2} урона 4 раза.`,f:(g,u,t)=>g.atk(t,u?3:2,4)},
+ w_wraith:{n:'Обличье призрака',t:'pow',r:3,k:'w',c:3,ic:'🌫️',d:u=>`Получить ${u?3:2} хода бесплотности: любой урон по вам снижается до 1.`,f:(g,u)=>g.me('intan',u?3:2)},
+ w_virulence:{n:'Вирулентность',t:'skl',r:3,k:'w',c:1,cu:0,ic:'🦠',x:1,d:u=>`Утроить яд на ВСЕХ врагах. Сжечь.`,f:(g,u)=>{for(const e of g.alive()){const p=e.st.poison||0;if(p)g.ap(e,'poison',p*2)}}},
+ w_after:{n:'Послеобраз',t:'pow',r:3,k:'w',c:1,cu:0,ic:'👥',d:u=>`Каждая сыгранная карта даёт 1 броню.`,f:(g,u)=>g.me('after',1)},
+ w_adren:{n:'Адреналин',t:'skl',r:3,k:'w',c:0,ic:'❤️‍🔥',x:1,d:u=>`Получить ${u?2:1} энергии. Взять 2 карты. Сжечь.`,f:(g,u)=>{g.en(u?2:1);g.draw(2)}},
+ w_storm:{n:'Ураган кинжалов',t:'atk',r:3,k:'w',c:2,ic:'🌪️',d:u=>`Нанести ${u?3:2} урона ВСЕМ врагам 5 раз.`,f:(g,u)=>{for(let i=0;i<5;i++)g.atkAll(u?3:2)}},
+ // ===== Общие =====
+ n_pact:{n:'Тёмный договор',t:'pow',r:3,k:'n',c:0,ic:'📜',d:u=>`В начале каждого хода +1 энергия, но −3 здоровья.${u?' Взять 2 карты.':''} +1 грех.`,f:(g,u)=>{g.me('pact',1);if(u)g.draw(2);addSin(1)}},
+ n_cleanse:{n:'Очищение',t:'skl',r:2,k:'n',c:0,ic:'🕯️',x:1,d:u=>`Снять с себя слабость, уязвимость, хрупкость и яд.${u?' Получить 6 брони.':''} Сжечь.`,f:(g,u)=>{for(const k of['weak','vuln','frail','poison'])delete g.P.st[k];if(u)g.blk(6)}},
+ n_blind:{n:'Ослепление',t:'skl',r:1,k:'n',c:0,ic:'✴️',tg:1,d:u=>`Наложить ${u?3:2} слабости.`,f:(g,u,t)=>g.ap(t,'weak',u?3:2)},
+ n_fate:{n:'Рука судьбы',t:'skl',r:2,k:'n',c:1,cu:0,ic:'🃏',x:1,d:u=>`Взять 3 карты. Сжечь.`,f:(g,u)=>g.draw(3)},
+ n_bandage:{n:'Перевязка',t:'skl',r:2,k:'n',c:0,ic:'🩹',x:1,d:u=>`Вылечить ${u?6:4} здоровья. Сжечь.`,f:(g,u)=>g.heal(u?6:4)},
+ // ===== Проклятия и статусы =====
+ c_wound:{n:'Рана',t:'cur',r:0,k:'c',c:-1,ic:'🩸',d:u=>`Неиграбельна. Просто занимает место.`,tmp:1},
+ c_burn:{n:'Ожог',t:'cur',r:0,k:'c',c:-1,ic:'🔥',d:u=>`Неиграбельна. В конце хода, если в руке: 2 урона вам.`,tmp:1},
+ c_guilt:{n:'Вина',t:'cur',r:0,k:'c',c:-1,ic:'⛓️',d:u=>`Проклятие. Неиграбельна. В конце хода, если в руке: −2 здоровья.`},
+ c_doubt:{n:'Сомнение',t:'cur',r:0,k:'c',c:-1,ic:'🌑',d:u=>`Проклятие. Неиграбельна. В конце хода, если в руке: 1 слабость.`},
+ c_regret:{n:'Сожаление',t:'cur',r:0,k:'c',c:-1,ic:'🪞',d:u=>`Проклятие. Неиграбельна. В конце хода, если в руке: −1 здоровье за каждую карту в руке.`},
+};
+const HEROES={
+ m:{n:'Наёмник',ic:'⚔️',hp:80,relic:'r_flask',d:'Старый солдат проигранной войны. Сила, броня и тяжёлые удары. 80 здоровья.',deck:['m_strike','m_strike','m_strike','m_strike','m_strike','m_defend','m_defend','m_defend','m_defend','m_bash']},
+ w:{n:'Болотная ведьма',ic:'🧙‍♀️',hp:70,relic:'r_eye',d:'Изгнанница с топей. Яд, слабость и ловкие уловки. 70 здоровья.',deck:['w_strike','w_strike','w_strike','w_strike','w_strike','w_defend','w_defend','w_defend','w_defend','w_defend','w_hex','w_poison']},
+};
+const RELICS={
+ r_flask:{n:'Фляга наёмника',ic:'🍶',d:'После каждого боя лечит 6 здоровья.',tier:'start'},
+ r_eye:{n:'Вороний глаз',ic:'🐦‍⬛',d:'В первый ход каждого боя берёте на 2 карты больше.',tier:'start'},
+ r_anchor:{n:'Ржавый якорь',ic:'⚓',d:'В начале боя получаете 10 брони.',tier:'c'},
+ r_fang:{n:'Волчий клык',ic:'🦷',d:'В начале боя +1 сила.',tier:'c'},
+ r_lantern:{n:'Фонарь',ic:'🏮',d:'В первый ход каждого боя +1 энергия.',tier:'c'},
+ r_scale:{n:'Бронзовая чешуя',ic:'🐉',d:'В начале боя 3 шипа.',tier:'c'},
+ r_bloodstone:{n:'Кровавый камень',ic:'🩸',d:'+7 к макс. здоровью.',tier:'c',pick:()=>{S.mhp+=7;S.hp+=7}},
+ r_stars:{n:'Метательные звёзды',ic:'✴️',d:'Каждая 3-я атака за ход даёт +1 силу.',tier:'c'},
+ r_opener:{n:'Нож для писем',ic:'🔪',d:'Каждый 3-й навык за ход наносит 5 урона всем врагам.',tier:'c'},
+ r_meat:{n:'Мясо на кости',ic:'🍖',d:'После боя, если здоровья 50% или меньше, лечит 12.',tier:'c'},
+ r_coin:{n:'Древняя монета',ic:'🪙',d:'Сразу даёт 120 золота.',tier:'c',pick:()=>gainGold(120)},
+ r_hourglass:{n:'Ртутные часы',ic:'⏳',d:'В начале каждого хода 3 урона всем врагам.',tier:'c'},
+ r_orich:{n:'Орихалк',ic:'💎',d:'Если в конце хода у вас нет брони, получаете 6.',tier:'c'},
+ r_vamp:{n:'Вампирский клык',ic:'🧛',d:'Убив врага, лечите 3 здоровья.',tier:'c'},
+ r_candle:{n:'Чёрная свеча',ic:'🕯️',d:'В начале боя все враги получают 1 слабость.',tier:'c'},
+ r_bell:{n:'Треснувший колокол',ic:'🔔',d:'В начале боя все враги получают 1 уязвимость.',tier:'c'},
+ r_chalice:{n:'Проклятая чаша',ic:'🏆',d:'+1 энергия каждый ход. Вы больше не получаете золото.',tier:'boss'},
+ r_chains:{n:'Цепи мученика',ic:'⛓️',d:'+1 энергия каждый ход. Вы больше не получаете зелья.',tier:'boss'},
+ r_mark:{n:'Метка зверя',ic:'🐾',d:'+1 энергия каждый ход. В начале боя 2 «Раны» в колоду.',tier:'boss'},
+ r_crown:{n:'Корона из пепла',ic:'👑',d:'+1 энергия каждый ход. У костра нельзя отдыхать.',tier:'boss'},
+ r_satchel:{n:'Сума странника',ic:'🎒',d:'Каждый ход берёте на 1 карту больше.',tier:'boss'},
+ r_heart:{n:'Чёрное сердце',ic:'🖤',d:'В начале боя +1 сила за каждые 3 греха.',tier:'event'},
+};
+const POTS={
+ p_heal:{n:'Лечебное зелье',ic:'🧪',d:'Вылечить 20 здоровья. Можно пить вне боя.',any:1},
+ p_str:{n:'Зелье силы',ic:'💪',d:'+2 силы на этот бой.'},
+ p_fire:{n:'Огненная склянка',ic:'🔥',d:'Нанести 20 урона врагу.',tg:1},
+ p_poison:{n:'Флакон яда',ic:'☠️',d:'Наложить 7 яда на врага.',tg:1},
+ p_block:{n:'Зелье стали',ic:'🛡️',d:'Получить 12 брони.'},
+ p_energy:{n:'Зелье бодрости',ic:'⚡',d:'+2 энергии.'},
+ p_draw:{n:'Зелье ясности',ic:'📜',d:'Взять 3 карты.'},
+ p_dex:{n:'Зелье ловкости',ic:'🦶',d:'+2 ловкости на этот бой.'},
+};
+// enemies: pattern cycles; i = intent object
+const EN={
+ e_rat:{n:'Чумная крыса',ic:'🐀',hp:[11,15],p:[{a:6},{a:3,deb:{weak:1}}],rs:1},
+ e_cultist:{n:'Пепельный культист',ic:'🕯️',hp:[48,54],first:{buf:{ritual:3},nm:'Ритуал'},p:[{a:6}]},
+ e_dog:{n:'Гнилой пёс',ic:'🐕',hp:[40,44],p:[{a:11},{a:7,deb:{vuln:1}},{b:6,a:5}],rs:1},
+ e_bandit:{n:'Мародёр',ic:'🥷',hp:[44,48],p:[{a:6,b:6},{a:12},{a:4,x:2}],rs:1},
+ e_leech:{n:'Болотная пиявка',ic:'🪱',hp:[16,20],p:[{a:3,deb:{poison:2}},{b:5},{a:5}],rs:1},
+ e_skel:{n:'Скелет-лучник',ic:'🦴',hp:[28,32],p:[{a:4,x:2},{b:8},{a:9}],rs:1},
+ x_exec:{n:'Палач',ic:'🪓',hp:[84,90],big:1,p:[{buf:{str:2},b:10,nm:'Точит топор'},{a:16},{a:7,x:2}]},
+ x_hag:{n:'Болотная карга',ic:'🧙',hp:[72,76],big:1,p:[{deb:{weak:2,vuln:2},nm:'Проклятие'},{a:12},{add:['c_burn',2],a:6}]},
+ x_wolf:{n:'Чёрный волк',ic:'🐺',hp:[24,28],p:[{a:6},{a:3,x:2},{buf:{str:1},b:4}],rs:1},
+ b_bishop:{n:'Пепельный епископ',ic:'🧛',hp:[200,200],big:1,boss:1,p:[{add:['c_burn',2],b:14,nm:'Проповедь огня'},{a:18},{a:6,x:3},{buf:{str:3},b:10,nm:'Вознесение'}]},
+ e_ghoul:{n:'Упырь',ic:'🧟',hp:[58,64],p:[{a:12},{a:8,heal:8}],rs:1},
+ e_harpy:{n:'Гарпия',ic:'🦅',hp:[40,46],p:[{a:3,x:4},{b:9,buf:{str:1}},{a:10}],rs:1},
+ e_plague:{n:'Чумной лекарь',ic:'🎭',hp:[52,58],p:[{deb:{poison:5},nm:'Зараза'},{b:12},{a:10,deb:{weak:1}}],rs:1},
+ e_knight:{n:'Рыцарь-призрак',ic:'👻',hp:[72,78],p:[{b:16},{a:20},{a:9,deb:{frail:2}}],rs:1},
+ e_zealot:{n:'Флагеллант',ic:'⛓️',hp:[60,66],first:{buf:{ritual:2},nm:'Самобичевание'},p:[{a:9},{a:5,x:2}]},
+ x_golem:{n:'Каменный страж',ic:'🗿',hp:[150,160],big:1,p:[{b:25},{a:28},{a:9,x:2},{buf:{str:3},b:10}]},
+ x_sister:{n:'Сестра-ведьма',ic:'🔮',hp:[62,66],p:[{deb:{weak:2},nm:'Сглаз'},{a:9,x:2},{add:['c_doubt',1],b:10}],rs:1},
+ x_champ:{n:'Падший чемпион',ic:'🤺',hp:[130,140],big:1,p:[{a:10,x:2},{buf:{str:4},b:15},{a:24},{deb:{vuln:2,weak:2},a:8}]},
+ b_king:{n:'Падший король',ic:'👑',hp:[330,330],big:1,boss:1,p:[{a:14,x:2},{b:25,buf:{str:3},nm:'Королевская воля'},{add:['c_doubt',2],a:10},{a:36,nm:'Казнь'},{deb:{weak:2,frail:2},a:12}]},
+ e_imp:{n:'Огненный бес',ic:'😈',hp:[60,66],p:[{a:14},{a:5,x:3},{add:['c_burn',1],b:10}],rs:1},
+ e_faceless:{n:'Безликий',ic:'👤',hp:[88,94],p:[{deb:{weak:2,frail:2},nm:'Пустой взгляд'},{a:22},{b:15,buf:{str:2}}],rs:1},
+ e_eye:{n:'Глаз бездны',ic:'👁️',hp:[55,60],p:[{a:9,deb:{vuln:1}},{a:4,x:3},{b:12}],rs:1},
+ e_maw:{n:'Пасть',ic:'🦷',hp:[110,120],p:[{buf:{str:4},nm:'Голод'},{a:28},{b:10}]},
+ x_seraph:{n:'Падший серафим',ic:'🪽',hp:[210,220],big:1,p:[{a:12,x:3},{b:30},{buf:{str:4},deb:{weak:2}},{a:42,nm:'Копьё света'}]},
+ x_reaper:{n:'Жнец',ic:'☠️',hp:[190,200],big:1,p:[{a:30,nm:'Жатва'},{deb:{vuln:2,frail:2}},{a:8,x:4},{b:20,heal:20}]},
+ b_god:{n:'Спящий бог',ic:'🌑',hp:[520,520],big:1,boss:1,p:[{b:30,buf:{str:2},nm:'Сон'},{a:10,x:3},{add:['c_regret',1],deb:{weak:2},nm:'Шёпот'},{a:45,nm:'Пробуждение'},{a:20,heal:25}]},
+};
+const ACTS=[
+ {n:'Пепельные пустоши',easy:[['e_rat','e_rat'],['e_cultist'],['e_dog'],['e_leech','e_leech']],
+  hard:[['e_bandit'],['e_rat','e_rat','e_rat'],['e_skel','e_rat'],['e_leech','e_leech','e_leech'],['e_cultist','e_rat'],['e_dog','e_skel'],['e_bandit','e_rat']],
+  elite:[['x_exec'],['x_hag'],['x_wolf','x_wolf','x_wolf']],boss:['b_bishop'],
+  intro:'Дорога начинается там, где кончился твой мир. Пепел скрипит под сапогами, а над пустошами звонит колокол сгоревшего собора. Кто-то ещё служит там мессу.'},
+ {n:'Собор падших',easy:[['e_ghoul'],['e_harpy','e_harpy'],['e_plague'],['e_zealot']],
+  hard:[['e_knight'],['e_ghoul','e_harpy'],['e_plague','e_zealot'],['e_harpy','e_harpy','e_harpy'],['e_knight','e_plague'],['e_ghoul','e_ghoul']],
+  elite:[['x_golem'],['x_sister','x_sister'],['x_champ']],boss:['b_king'],
+  intro:'Епископ мёртв, но собор не пуст. Здесь правит король, который умер сто лет назад и до сих пор не заметил этого. Его двор молится, ест и убивает по старому расписанию.'},
+ {n:'Бездна',easy:[['e_imp','e_imp'],['e_faceless'],['e_eye','e_eye'],['e_maw']],
+  hard:[['e_faceless','e_eye'],['e_maw','e_imp'],['e_imp','e_imp','e_eye'],['e_faceless','e_imp'],['e_eye','e_eye','e_eye']],
+  elite:[['x_seraph'],['x_reaper']],boss:['b_god'],
+  intro:'Под троном короля — лестница вниз, в темноту без дна. Внизу дышит что-то огромное. Каждый вдох — чьё-то воспоминание. Каждый выдох — чья-то смерть.'},
+];
+const NODE={fight:['⚔️','Бой'],elite:['💀','Элита'],event:['❓','Событие'],rest:['🔥','Костёр'],shop:['💰','Торговец'],chest:['🎁','Сундук'],boss:['👁️','Босс']};
+
+/* ===================== STATE ===================== */
+let S=null; // run
+let C=null; // combat (S.combat)
+let busy=false;
+function save(){if(S)try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function loadRun(){try{const s=localStorage.getItem(SAVE);return s?JSON.parse(s):null}catch(e){return null}}
+function rec(){try{return JSON.parse(localStorage.getItem(REC))||{runs:0,wins:0,best:0}}catch(e){return{runs:0,wins:0,best:0}}}
+function setRec(r){localStorage.setItem(REC,JSON.stringify(r))}
+const has=id=>S.relics.includes(id);
+function newCard(id,up){return{id,up:up?1:0,u:S.uid++}}
+
+/* ===================== UI helpers ===================== */
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id))}
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1600)}
+async function banner(t,ms=1000){const e=$('#banner');e.textContent=t;e.classList.add('on');await sleep(ms);e.classList.remove('on');await sleep(200)}
+function pop(html){$('#pop').innerHTML=html;$('#pop').classList.add('on');$('#popbg').classList.add('on')}
+function closePop(){$('#pop').classList.remove('on');$('#popbg').classList.remove('on')}
+function closeOv(){$('#ov').classList.remove('on');ovCb=null}
+function fxAt(el,text,color){if(!el)return;const r=el.getBoundingClientRect();const d=document.createElement('div');d.className='fx';d.textContent=text;d.style.color=color;d.style.left=(r.left+r.width/2+rr(-12,12))+'px';d.style.top=(r.top+r.height*0.3)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
+function anim(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function cardCost(c){const d=CARDS[c.id];if(d.c==='X')return'X';if(c.up&&d.cu!==undefined)return d.cu;return d.c}
+function cardName(c){return CARDS[c.id].n+(c.up?'+':'')}
+function cardDesc(c){return CARDS[c.id].d(c.up)}
+const TYPEN={atk:'Атака',skl:'Навык',pow:'Сила',cur:'Проклятие'};
+function cardHTML(c,cls='',extra=''){const d=CARDS[c.id];const cost=cardCost(c);
+ return `<button class="card ${d.t==='cur'?'cur':d.t} r${d.r} ${c.up?'up':''} ${cls}" ${extra}>${cost>=0||cost==='X'?`<div class="cc">${cost}</div>`:''}<div class="cimg">${d.ic}</div><div class="cn">${cardName(c)}</div><div class="cd">${cardDesc(c)}</div><div class="ct">${TYPEN[d.t]}</div></button>`}
+function canUpgrade(c){const d=CARDS[c.id];return !c.up&&d.t!=='cur'}
+
+function topHTML(){const h=HEROES[S.hero];
+ const hp=C?C.p.hp:S.hp;
+ return `<div class="it hp">❤️ ${hp}/${S.mhp}</div><div class="it gd">🪙 ${S.gold}</div><div class="it sn" onclick="sinInfo()">🜏 ${S.sin}</div>
+ <div class="pots">${[0,1,2].map(i=>`<button class="pot" onclick="potClick(${i})">${S.pots[i]?POTS[S.pots[i]].ic:''}</button>`).join('')}</div>
+ <span class="sp"></span><div class="it" style="color:var(--dim);font-size:12px">${['I','II','III'][S.act]}·${S.floor}</div>
+ <button class="ib" onclick="viewDeck()">🂠 ${S.deck.length}</button><button class="ib" onclick="menu()">☰</button>`}
+function relHTML(){return S.relics.map(r=>`<button class="relic" onclick="relInfo('${r}')">${RELICS[r].ic}</button>`).join('')||'<span style="color:#554;font-size:12px;line-height:28px">нет реликвий</span>'}
+function renderTop(where){const t=$('#top_'+where),r=$('#rel_'+where);if(t)t.innerHTML=topHTML();if(r)r.innerHTML=relHTML()}
+function relInfo(r){const R=RELICS[r];pop(`<h4>${R.ic} ${R.n}</h4>${R.d}<div class="row"><button class="btn" onclick="closePop()">ОК</button></div>`)}
+function sinInfo(){pop(`<h4>🜏 Грех: ${S.sin}</h4>Тёмные поступки ложатся на душу. Каждые 3 греха добавляют в колоду проклятие «Вина». От греха зависит, чем закончится путь. Некоторые встречи позволяют искупить грех.<div class="row"><button class="btn" onclick="closePop()">ОК</button></div>`)}
+function menu(){pop(`<h4>Меню</h4>Игра сохраняется автоматически после каждого действия.<div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" onclick="closePop();titleScreen()">В главное меню</button><button class="btn" onclick="closePop();showHelp()">Как играть</button><button class="btn red" onclick="abandon()">Сдаться (закончить забег)</button><button class="btn gold" onclick="closePop()">Продолжить</button></div>`)}
+function abandon(){closePop();pop(`<h4>Сдаться?</h4>Забег закончится, прогресс будет потерян.<div class="row"><button class="btn" onclick="closePop()">Нет</button><button class="btn red" onclick="closePop();gameOver(false,'Сдался')">Да</button></div>`)}
+function showHelp(){pop(`<h4>Как играть</h4>
+<p>Идёте по карте снизу вверх: бои, события, костры, торговцы. В конце каждого акта — босс. Всего три акта.</p>
+<p><b>Бой.</b> Каждый ход у вас 3 энергии ⚡ и 5 карт. Нажмите карту, чтобы выбрать её, и нажмите ещё раз (или на врага), чтобы сыграть. Над врагом видно, что он сделает: 🗡️ атака, 🛡️ защита, ⬆️ усиление, 🌀 ослабление.</p>
+<p>Броня 🛡️ поглощает урон и пропадает в начале вашего хода. Нажмите на героя или врага, чтобы прочитать его эффекты.</p>
+<p>После боя выбирайте новые карты. Маленькая сильная колода лучше большой слабой. У костра можно лечиться или улучшать карты.</p>
+<p><b>Грех 🜏.</b> Мир жесток, и тёмные решения часто выгодны. Но каждые 3 греха приносят проклятие, а финал зависит от того, кем вы стали.</p>
+<div class="row"><button class="btn gold" onclick="closePop()">Понятно</button></div>`)}
+
+/* ===================== TITLE ===================== */
+function titleScreen(){C=null;show('title');const b=$('#titleBtns');const r=loadRun();
+ b.innerHTML=(r?`<button class="btn gold" onclick="continueRun()">Продолжить путь</button>`:'')+`<button class="btn ${r?'':'gold'}" onclick="newRunAsk()">Новый путь</button><button class="btn" onclick="showHelp()">Как играть</button>`;
+ const R=rec();$('#records').innerHTML=R.runs?`Забегов: ${R.runs} · Побед: ${R.wins} · Лучший этаж: ${R.best}`:'';
+}
+function newRunAsk(){if(loadRun()){pop(`<h4>Начать заново?</h4>Текущий забег будет потерян.<div class="row"><button class="btn" onclick="closePop()">Отмена</button><button class="btn red" onclick="closePop();heroSelect()">Начать</button></div>`)}else heroSelect()}
+function heroSelect(){show('heroSel');$('#heroList').innerHTML=Object.entries(HEROES).map(([k,h])=>`<button class="hero" onclick="startRun('${k}')"><div class="em">${h.ic}</div><b>${h.n}</b><small>${h.d}<br><br>${RELICS[h.relic].ic} ${RELICS[h.relic].d}</small></button>`).join('')}
+function continueRun(){S=loadRun();if(!S){titleScreen();return}resume()}
+function resume(){C=S.combat||null;
+ if(C){show('combat');renderCombat();return}
+ if(S.screen&&S.screen.t){reopenScreen();return}
+ showMap()}
+
+function startRun(h){S={hero:h,hp:HEROES[h].hp,mhp:HEROES[h].hp,gold:99,sin:0,act:0,floor:0,deck:[],relics:[HEROES[h].relic],pots:['p_heal',null,null],uid:1,map:null,pos:null,seenEv:[],removeCost:75,kills:0,combat:null,screen:null,stats:{cards:0,dmg:0,elites:0},guiltGiven:0};
+ S.deck=HEROES[h].deck.map(id=>newCard(id));
+ rec&&(()=>{const R=rec();R.runs++;setRec(R)})();
+ startAct();}
+function startAct(){S.map=genMap();S.pos=null;S.floor=0;S.fights=0;S.screen={t:'story'};save();reopenScreen()}
+
+/* ===================== MAP ===================== */
+function genMap(){const ROWS=14,COLS=5;const nodes={};const edges=new Set();
+ const key=(r,c)=>r+','+c;
+ const starts=shuffle([0,1,2,3,4]).slice(0,4);starts.push(pick([0,1,2,3,4]));
+ for(const s of starts){let c=s;nodes[key(0,c)]=1;
+  for(let r=0;r<ROWS-1;r++){let d=rr(-1,1);let nc=Math.max(0,Math.min(COLS-1,c+d));
+   if(nc!==c&&edges.has(key(r,nc)+'>'+key(r+1,c)))nc=c;
+   edges.add(key(r,c)+'>'+key(r+1,nc));nodes[key(r+1,nc)]=1;c=nc}}
+ const out={rows:ROWS,cols:COLS,n:{},e:[...edges]};
+ for(const k in nodes){const[r,c]=k.split(',').map(Number);let t;
+  if(r===0)t='fight';else if(r===ROWS-1)t='rest';else if(r===7)t='chest';
+  else{const w=[['fight',46],['event',22],['elite',r>=4?11:0],['rest',r>=5&&r<ROWS-2?11:0],['shop',r>=2?7:0]];let tot=w.reduce((a,b)=>a+b[1],0),x=rnd(tot);for(const[k2,v]of w){if(x<v){t=k2;break}x-=v}}
+  out.n[k]={r,c,t,done:0}}
+ // avoid two rest/elite/shop in a row along an edge
+ for(const e of out.e){const[a,b]=e.split('>');const A=out.n[a],B=out.n[b];if(A.t===B.t&&['rest','elite','shop'].includes(A.t)&&B.r!==ROWS-1)B.t=pick(['fight','event'])}
+ return out}
+function availNodes(){const m=S.map;if(!S.pos)return Object.keys(m.n).filter(k=>m.n[k].r===0);
+ if(S.pos==='boss')return[];
+ const nx=m.e.filter(e=>e.startsWith(S.pos+'>')).map(e=>e.split('>')[1]);
+ if(m.n[S.pos].r===m.rows-1)return['boss'];return nx}
+function showMap(){C=null;S.screen=null;S.combat=null;save();show('map');renderTop('map');
+ const m=S.map,W=Math.min(window.innerWidth,520),rowH=74,H=m.rows*rowH+150;
+ const X=c=>(W/(m.cols+1))*(c+1)+(window.innerWidth-W)/2;const Y=r=>H-50-r*rowH;
+ const av=availNodes();
+ let svg=`<svg width="${window.innerWidth}" height="${H}" style="position:absolute;left:0;top:0">`;
+ for(const e of m.e){const[a,b]=e.split('>');const A=m.n[a],B=m.n[b];const on=(S.pos===a&&av.includes(b));svg+=`<line x1="${X(A.c)}" y1="${Y(A.r)}" x2="${X(B.c)}" y2="${Y(B.r)}" stroke="${on?'#e2652a':'#4a3a2c'}" stroke-width="${on?3:2}" stroke-dasharray="${on?'':'4 5'}"/>`}
+ const by=Y(m.rows)-20;for(const k in m.n){const A=m.n[k];if(A.r===m.rows-1)svg+=`<line x1="${X(A.c)}" y1="${Y(A.r)}" x2="${window.innerWidth/2}" y2="${by}" stroke="${av.includes('boss')&&S.pos===k?'#e2652a':'#4a3a2c'}" stroke-width="2" stroke-dasharray="4 5"/>`}
+ svg+='</svg>';
+ let html=`<div style="position:relative;height:${H}px">${svg}<div class="acthd" style="position:absolute;top:0;left:0;right:0">Акт ${['I','II','III'][S.act]}: ${ACTS[S.act].n}</div>`;
+ for(const k in m.n){const A=m.n[k];const cls=(A.done?'done ':'')+(S.pos===k?'cur ':'')+(av.includes(k)?'avail':'');html+=`<button class="mnode ${cls}" style="left:${X(A.c)}px;top:${Y(A.r)}px" onclick="goNode('${k}')">${NODE[A.t][0]}</button>`}
+ const bossIc=EN[ACTS[S.act].boss[0]].ic;
+ html+=`<button class="mnode boss ${av.includes('boss')?'avail':''}" style="left:${window.innerWidth/2}px;top:${by}px" onclick="goNode('boss')">${bossIc}</button>`;
+ html+=`</div><div class="legend">${Object.values(NODE).map(v=>v[0]+' '+v[1]).join(' · ')}</div>`;
+ const w=$('#mapwrap');w.innerHTML=html;
+ // scroll to current
+ const cy=S.pos&&S.pos!=='boss'?Y(m.n[S.pos].r):H;requestAnimationFrame(()=>{w.scrollTop=Math.max(0,cy-w.clientHeight*0.65)});
+}
+function goNode(k){if(!availNodes().includes(k)){toast('Сюда пока не дойти');return}
+ S.pos=k;S.floor++;if(k!=='boss')S.map.n[k].done=1;
+ const R=rec();if(S.act*15+S.floor>R.best){R.best=S.act*15+S.floor;setRec(R)}
+ const t=k==='boss'?'boss':S.map.n[k].t;
+ if(t==='fight'){const pool=S.fights<3?ACTS[S.act].easy:ACTS[S.act].hard;S.fights++;startCombat(pick(pool),'fight')}
+ else if(t==='elite')startCombat(pick(ACTS[S.act].elite),'elite');
+ else if(t==='boss')startCombat(ACTS[S.act].boss,'boss');
+ else if(t==='event'){if(rnd(100)<12){S.fights++;startCombat(pick(S.fights<3?ACTS[S.act].easy:ACTS[S.act].hard),'fight');toast('Засада!')}else openEvent()}
+ else if(t==='rest'){S.screen={t:'rest'};save();reopenScreen()}
+ else if(t==='shop'){S.screen={t:'shop',items:genShop()};save();reopenScreen()}
+ else if(t==='chest'){S.screen={t:'chest',relic:randRelic('c'),gold:rr(25,45)};save();reopenScreen()}
+}
+
+/* ===================== COMBAT ENGINE ===================== */
+function mkEnemy(id){const d=EN[id];const hp=rr(d.hp[0],d.hp[1]);return{id,hp,mhp:hp,block:0,st:{},turn:0,off:d.rs?rnd(d.p.length):0,intent:null,dead:0}}
+function startCombat(ids,kind){
+ C={kind,en:ids.map(mkEnemy),p:{hp:S.hp,mhp:S.mhp,block:0,st:{}},draw:shuffle(S.deck.map(c=>({...c}))),hand:[],disc:[],exh:[],energy:0,turn:0,sel:-1,foc:0,cnt:{atk:0,skl:0},over:0};
+ S.combat=C;S.screen=null;setHint('');busy=false;
+ // relics at start
+ if(has('r_anchor'))C.p.block+=10;
+ if(has('r_fang'))addSt(C.p,'str',1);
+ if(has('r_scale'))addSt(C.p,'thorns',3);
+ if(has('r_heart')&&S.sin>=3)addSt(C.p,'str',Math.floor(S.sin/3));
+ if(has('r_mark')){C.draw.push({id:'c_wound',up:0,u:S.uid++},{id:'c_wound',up:0,u:S.uid++});shuffle(C.draw)}
+ for(const e of C.en){if(has('r_candle'))addSt(e,'weak',1);if(has('r_bell'))addSt(e,'vuln',1);setIntent(e)}
+ show('combat');
+ startPlayerTurn(true);
+}
+function setIntent(e){const d=EN[e.id];if(e.turn===0&&d.first){e.intent=d.first;return}const k=e.turn-(d.first?1:0)+e.off;e.intent=d.p[((k%d.p.length)+d.p.length)%d.p.length]}
+function addSt(u,k,n){u.st[k]=(u.st[k]||0)+n;if(u.st[k]===0||(k!=='str'&&k!=='dex'&&u.st[k]<0))delete u.st[k]}
+function alive(){return C.en.filter(e=>!e.dead)}
+function maxEnergy(){return 3+['r_chalice','r_chains','r_mark','r_crown'].filter(has).length}
+function calcAtk(src,tgt,base){let d=base+(src.st.str||0)+(src.st.tstr||0);if(src.st.weak)d*=0.75;if(tgt&&tgt.st.vuln)d*=1.5;return Math.max(0,Math.floor(d))}
+function uel(u){if(u===C.p)return $('#pav');const i=C.en.indexOf(u);return document.getElementById('en'+i)}
+function damage(tgt,d,src,isAtk){if(tgt.dead||tgt.hp<=0)return 0;
+ if(tgt.st.intan&&d>1)d=1;
+ const b=Math.min(tgt.block,d);tgt.block-=b;let rest=d-b;
+ tgt.hp-=rest;if(tgt.hp<0){rest+=tgt.hp;tgt.hp=0}
+ const el=uel(tgt);
+ if(rest>0){fxAt(el,'-'+rest,'#ff5a45');anim(el,'shake');if(tgt===C.p)anim($('#field'),'flash')}else if(b>0)fxAt(el,'🛡️','#9cc0ff');
+ if(src===C.p)S.stats.dmg+=rest;
+ if(isAtk&&src&&src!==tgt&&tgt.st.thorns&&!src.dead)damage(src,tgt.st.thorns,null,false);
+ if(isAtk&&src===C.p&&rest>0&&C.p.st.envenom&&tgt.hp>0)addSt(tgt,'poison',C.p.st.envenom);
+ if(tgt.hp<=0&&tgt!==C.p)kill(tgt);
+ return rest}
+function kill(e){if(e.dead)return;e.dead=1;S.kills++;if(has('r_vamp'))healP(3)}
+function healP(n){const p=C?C.p:null;if(p){const h=Math.min(n,p.mhp-p.hp);p.hp+=h;if(h>0)fxAt($('#pav'),'+'+h,'#7fe070')}else{S.hp=Math.min(S.mhp,S.hp+n)}}
+function gainBlock(u,n,raw){if(!raw&&u===C.p){n+=(u.st.dex||0);if(u.st.frail)n*=0.75}n=Math.max(0,Math.floor(n));u.block+=n;if(n>0)fxAt(uel(u),'+'+n+'🛡️','#9cc0ff')}
+function drawCards(n){for(let i=0;i<n;i++){if(C.hand.length>=10)break;if(!C.draw.length){if(!C.disc.length)break;C.draw=shuffle(C.disc);C.disc=[]}C.hand.push(C.draw.pop())}}
+// API for card effects
+const G={
+ get P(){return C.p},X:0,
+ atk(t,n,times=1){let tot=0;for(let i=0;i<times;i++){if(!t||t.dead)break;tot+=damage(t,calcAtk(C.p,t,n),C.p,true)}return tot},
+ atkAll(n){let tot=0;for(const e of alive())tot+=damage(e,calcAtk(C.p,e,n),C.p,true);return tot},
+ blk(n,raw){gainBlock(C.p,n,raw)},
+ draw(n){drawCards(n)},en(n){C.energy+=n},
+ ap(t,k,n){if(!t||t.dead)return;addSt(t,k,n)},apAll(k,n){for(const e of alive())addSt(e,k,n)},
+ me(k,n){addSt(C.p,k,n)},
+ lose(n){if(C.p.st.intan)n=Math.min(n,1);C.p.hp-=n;fxAt($('#pav'),'-'+n,'#ff5a45')},
+ heal(n){healP(n)},add(id,pile){C[pile].push({id,up:0,u:S.uid++,tmp:1})},
+ alive,randEnemy(){const a=alive();return a.length?pick(a):null},
+ exhaustHand(f){const keep=[],ex=[];for(const c of C.hand)(f(c)?ex:keep).push(c);C.hand=keep;C.exh.push(...ex);return ex.length},
+ toast,
+};
+async function startPlayerTurn(first){
+ C.turn++;C.cnt={atk:0,skl:0};const p=C.p;
+ if(!p.st.barricade&&!p.st.blur)p.block=0;
+ if(p.st.blur)addSt(p,'blur',-1);
+ C.energy=maxEnergy()+(first&&has('r_lantern')?1:0);
+ if(p.st.nb){gainBlock(p,p.st.nb,true);delete p.st.nb}
+ if(p.st.poison){G.lose(p.st.poison);addSt(p,'poison',-1)}
+ if(p.st.demon)addSt(p,'str',p.st.demon);
+ if(p.st.pact){C.energy+=p.st.pact;G.lose(3)}
+ if(p.st.noxious)for(const e of alive())addSt(e,'poison',p.st.noxious);
+ if(p.st.intan&&!first){}
+ if(has('r_hourglass'))for(const e of alive())damage(e,3,null,false);
+ drawCards(5+(first&&has('r_eye')?2:0)+(has('r_satchel')?1:0));
+ save();renderCombat();
+ if(p.hp<=0){await sleep(400);gameOver(false,'Собственные раны');return}
+ if(!alive().length)return winCombat();
+ if(first)await banner(C.kind==='boss'?'БОСС: '+EN[C.en[0].id].n:C.kind==='elite'?'Элита':'Бой',700);
+}
+function playable(c){const d=CARDS[c.id];if(d.t==='cur')return false;const cost=cardCost(c);if(cost==='X')return true;return cost<=C.energy}
+function tapCard(i){if(busy||C.over)return;const c=C.hand[i];if(!c)return;const d=CARDS[c.id];
+ if(C.sel!==i){C.sel=i;renderHand();
+  if(!playable(c)){toast(d.t==='cur'?'Эту карту нельзя сыграть':'Не хватает энергии');return}
+  if(d.tg&&alive().length>1)setHint('Нажмите на врага');else setHint('Нажмите ещё раз, чтобы сыграть');
+  renderEnemies();return}
+ // second tap
+ if(!playable(c)){toast(d.t==='cur'?'Эту карту нельзя сыграть':'Не хватает энергии');return}
+ if(d.tg){const a=alive();if(a.length===1)playCard(i,a[0]);else{toast('Выберите врага');}}else playCard(i,null)}
+function tapEnemy(i){if(busy||C.over)return;const e=C.en[i];if(e.dead)return;
+ if(potTarget!==null){const pi=potTarget;potTarget=null;usePot(pi,e);return}
+ if(C.sel>=0){const c=C.hand[C.sel];const d=CARDS[c.id];if(d.tg&&playable(c)){playCard(C.sel,e);return}}
+ unitInfo(e)}
+function setHint(t){$('#hint').textContent=t}
+async function playCard(i,t){const c=C.hand[i];const d=CARDS[c.id];let cost=cardCost(c);
+ if(cost==='X'){G.X=C.energy;cost=C.energy}C.energy-=cost;
+ C.hand.splice(i,1);C.sel=-1;setHint('');S.stats.cards++;
+ const ex=d.x&&!(c.up&&d.xu===0);
+ d.f(G,c.up,t);
+ if(d.t==='atk'){C.cnt.atk++;if(C.p.st.rage)gainBlock(C.p,C.p.st.rage,true);if(has('r_stars')&&C.cnt.atk%3===0){addSt(C.p,'str',1);toast('✴️ +1 сила')}}
+ if(d.t==='skl'){C.cnt.skl++;if(has('r_opener')&&C.cnt.skl%3===0)for(const e of alive())damage(e,5,null,false);for(const e of alive())if(e.st.enrage)addSt(e,'str',e.st.enrage)}
+ if(C.p.st.after)gainBlock(C.p,C.p.st.after,true);
+ if(d.t==='pow'){}else if(ex)C.exh.push(c);else C.disc.push(c);
+ renderCombat();save();
+ if(C.p.hp<=0){await sleep(400);return gameOver(false,'Собственная рука')}
+ if(!alive().length){C.over=1;await sleep(500);winCombat()}}
+async function endTurn(){if(busy||C.over)return;busy=true;C.sel=-1;setHint('');closePop();
+ const p=C.p;
+ // end of turn hand effects
+ for(const c of C.hand){const id=c.id;if(id==='c_burn')damage(p,2,null,false);if(id==='c_guilt')G.lose(2);if(id==='c_doubt')addSt(p,'weak',1);if(id==='c_regret')G.lose(C.hand.length)}
+ const keep=[];for(const c of C.hand){if(CARDS[c.id].eth)C.exh.push(c);else C.disc.push(c)}C.hand=keep;
+ if(p.st.metal)gainBlock(p,p.st.metal,true);
+ if(has('r_orich')&&p.block===0)gainBlock(p,6,true);
+ delete p.st.tstr;delete p.st.rage;
+ for(const k of['weak','vuln','frail'])if(p.st[k])addSt(p,k,-1);
+ renderCombat();
+ if(p.hp<=0){busy=false;return gameOver(false,'Проклятие')}
+ await sleep(350);
+ // enemies
+ for(const e of C.en){if(e.dead)continue;
+  e.block=0;
+  if(e.st.poison){damage(e,e.st.poison,null,false);fxAt(uel(e),'☠️','#7fd85f');addSt(e,'poison',-1);renderCombat();if(e.dead){await sleep(300);continue}}
+  await sleep(220);
+  const it=e.intent;const el=uel(e);
+  if(it.a){anim(el,'lunge');await sleep(160);const times=it.x||1;for(let k=0;k<times;k++){if(p.hp<=0)break;damage(p,calcAtk(e,p,it.a),e,true);renderCombat();if(times>1)await sleep(170)}}
+  if(it.b)gainBlock(e,it.b,true);
+  if(it.buf)for(const k in it.buf)addSt(e,k,it.buf[k]);
+  if(it.deb)for(const k in it.deb)addSt(p,k,it.deb[k]);
+  if(it.add)for(let k=0;k<it.add[1];k++)C.disc.push({id:it.add[0],up:0,u:S.uid++,tmp:1});
+  if(it.heal){const h=Math.min(it.heal,e.mhp-e.hp);e.hp+=h;if(h)fxAt(el,'+'+h,'#7fe070')}
+  if(it.add)toast(`В сброс: ${CARDS[it.add[0]].n} ×${it.add[1]}`);
+  if(e.st.ritual&&!(e.turn===0&&EN[e.id].first))addSt(e,'str',e.st.ritual);
+  for(const k of['weak','vuln','frail'])if(e.st[k])addSt(e,k,-1);
+  e.turn++;setIntent(e);
+  renderCombat();
+  if(p.hp<=0){await sleep(500);busy=false;return gameOver(false,EN[e.id].n)}
+  await sleep(320)}
+ if(p.st.intan)addSt(p,'intan',-1);
+ busy=false;
+ if(!alive().length){C.over=1;return winCombat()}
+ startPlayerTurn(false)}
+
+/* ===================== COMBAT RENDER ===================== */
+function stsHTML(u){return Object.entries(u.st).map(([k,v])=>ST[k]?`<span>${ST[k][0]}${k==='barricade'?'':v}</span>`:'').join('')}
+function intentHTML(e){const it=e.intent;if(!it)return'';let h='';
+ if(it.a){const d=calcAtk(e,C.p,it.a);h+=`<span class="atk">🗡️${d}${it.x>1?'×'+it.x:''}</span>`}
+ if(it.b)h+=`<span class="def">🛡️${it.a?'':it.b}</span>`;
+ if(it.buf)h+=`<span class="buf">⬆️</span>`;
+ if(it.deb||it.add)h+=`<span class="deb">🌀</span>`;
+ if(it.heal)h+=`<span style="color:#7fe070">💚</span>`;
+ return h}
+function intentText(e){const it=e.intent;if(!it)return'';const a=[];
+ if(it.nm)a.push('«'+it.nm+'»');
+ if(it.a)a.push(`атакует на ${calcAtk(e,C.p,it.a)}${it.x>1?' × '+it.x:''}`);
+ if(it.b)a.push(`получит ${it.b} брони`);
+ if(it.buf)a.push('усилится: '+Object.entries(it.buf).map(([k,v])=>ST[k][1].toLowerCase()+' +'+v).join(', '));
+ if(it.deb)a.push('наложит на вас: '+Object.entries(it.deb).map(([k,v])=>ST[k][1].toLowerCase()+' '+v).join(', '));
+ if(it.add)a.push(`подбросит в сброс «${CARDS[it.add[0]].n}» ×${it.add[1]}`);
+ if(it.heal)a.push(`вылечит ${it.heal}`);return a.join(', ')}
+function unitInfo(u){const isP=u===C.p;const name=isP?HEROES[S.hero].n:EN[u.id].n;
+ let h=`<h4>${isP?HEROES[S.hero].ic:EN[u.id].ic} ${name}</h4>Здоровье: ${u.hp}/${u.mhp}${u.block?` · Броня: ${u.block}`:''}`;
+ if(!isP)h+=`<p><b>Намерение:</b> ${intentText(u)}</p>`;
+ const s=Object.entries(u.st);if(s.length)h+='<p>'+s.map(([k,v])=>ST[k]?`${ST[k][0]} <b>${ST[k][1]}</b>: ${ST[k][2].replace('{n}',v)}`:'').join('<br>')+'</p>';else h+='<p style="color:var(--dim)">Эффектов нет.</p>';
+ pop(h+`<div class="row"><button class="btn" onclick="closePop()">ОК</button></div>`)}
+function renderEnemies(){const sel=C.sel>=0?C.hand[C.sel]:null;const tg=sel&&CARDS[sel.id].tg&&playable(sel);
+ $('#enemies').innerHTML=C.en.map((e,i)=>{const d=EN[e.id];return`<div class="en ${d.big?'big':''} ${e.dead?'dead':''} ${tg&&!e.dead?'tgt':''}" id="en${i}" onclick="tapEnemy(${i})">
+ <div class="intent">${e.dead?'':intentHTML(e)}</div>
+ <div class="art">${e.block?`<div class="blk">${e.block}</div>`:''}<span>${d.ic}</span></div>
+ <div class="ename">${d.n}</div>
+ <div class="hpbar ${e.st.poison?'pz':''}"><i style="width:${100*e.hp/e.mhp}%"></i><b>${e.hp}/${e.mhp}</b></div>
+ <div class="sts">${stsHTML(e)}</div></div>`}).join('')}
+function renderPlayer(){const p=C.p;
+ $('#player').innerHTML=`<div class="pav" id="pav" onclick="unitInfo(C.p)">${p.block?`<div class="blk">${p.block}</div>`:''}${HEROES[S.hero].ic}</div>
+ <div class="pinfo" onclick="unitInfo(C.p)"><div class="hpbar ${p.st.poison?'pz':''}"><i style="width:${100*p.hp/p.mhp}%"></i><b>${p.hp}/${p.mhp}</b></div><div class="sts">${stsHTML(p)}</div></div>
+ <div class="orb ${C.energy?'':'zero'}">${C.energy}/${maxEnergy()}</div>`}
+function renderHand(){const h=$('#hand');h.querySelectorAll('.card').forEach(e=>e.remove());
+ const n=C.hand.length,W=window.innerWidth;const cw=Math.min(112,Math.max(76,W/4.7));h.style.setProperty('--cw',cw+'px');
+ const ch=cw*1.42;const avail=W-30;const step=n>1?Math.min(cw*0.92,(avail-cw)/(n-1)):0;const start=(W-(cw+step*(n-1)))/2;
+ C.hand.forEach((c,i)=>{const d=document.createElement('div');d.innerHTML=cardHTML(c,(playable(c)?'':'np ')+(C.sel===i?'sel':''),`onclick="tapCard(${i})"`);const el=d.firstChild;
+  const mid=(n-1)/2,off=i-mid;const rot=n>1?off*Math.min(4,24/n):0;const lift=Math.abs(off)*Math.abs(off)*1.6;
+  let top=190-ch-6+lift,x=start+i*step;let tr=`rotate(${rot}deg)`;
+  if(C.sel===i){top=190-ch*1.38-14;tr='scale(1.38)';x=Math.max(cw*0.2,Math.min(W-cw*1.2,x))}
+  el.style.left=x+'px';el.style.top=top+'px';el.style.transform=tr;el.style.zIndex=C.sel===i?50:10+i;h.appendChild(el)})}
+function renderCombat(){if(!C)return;$('#combat').className='scr on act'+(S.act+1);renderTop('combat');renderEnemies();renderPlayer();renderHand();
+ $('#drawBtn').textContent='Колода '+C.draw.length;$('#discBtn').textContent='Сброс '+C.disc.length;const eb=$('#exhBtn');eb.style.display=C.exh.length?'':'none';eb.textContent='Сожжено '+C.exh.length;
+ $('#endBtn').disabled=busy}
+document.addEventListener('click',e=>{if(!C||$('#combat').classList.contains('on')===false)return;if(e.target.closest('.card,.en,.pot,.pop,.btn,.pile,.player'))return;if(C.sel>=0){C.sel=-1;setHint('');renderHand();renderEnemies()}});
+function viewPile(k){const arr=k==='draw'?[...C.draw].sort((a,b)=>CARDS[a.id].n.localeCompare(CARDS[b.id].n)):C[k];openOv({draw:'Колода (порядок скрыт)',disc:'Сброс',exh:'Сожжено'}[k],arr)}
+let ovCb=null;
+function openOv(title,cards,cb){$('#ovt').textContent=title;ovCb=cb||null;$('#ovb').innerHTML=cards.length?cards.map((c,i)=>cardHTML(c,'static',`onclick="ovPick(${i})"`)).join(''):'<p style="color:var(--dim)">Пусто</p>';$('#ov').classList.add('on');$('#ov')._cards=cards}
+function ovPick(i){if(ovCb){const c=$('#ov')._cards[i];const cb=ovCb;closeOv();cb(c)}}
+function viewDeck(){openOv('Ваша колода ('+S.deck.length+')',S.deck)}
+
+/* potions */
+let potTarget=null;
+function potClick(i){const id=S.pots[i];if(!id)return;const P=POTS[id];const inC=!!C&&!C.over;
+ pop(`<h4>${P.ic} ${P.n}</h4>${P.d}<div class="row"><button class="btn" onclick="dropPot(${i})">Выбросить</button>${(inC||P.any)?`<button class="btn gold" onclick="usePotBtn(${i})">Выпить</button>`:''}</div>`)}
+function dropPot(i){S.pots[i]=null;closePop();save();refreshTop()}
+function usePotBtn(i){closePop();const P=POTS[S.pots[i]];if(P.tg){const a=alive();if(a.length===1)usePot(i,a[0]);else{potTarget=i;toast('Выберите врага');}}else usePot(i,null)}
+function usePot(i,t){const id=S.pots[i];S.pots[i]=null;
+ if(id==='p_heal'){if(C)healP(20);else S.hp=Math.min(S.mhp,S.hp+20)}
+ else if(id==='p_str')addSt(C.p,'str',2);else if(id==='p_dex')addSt(C.p,'dex',2);
+ else if(id==='p_fire')damage(t,20,null,false);else if(id==='p_poison')addSt(t,'poison',7);
+ else if(id==='p_block')gainBlock(C.p,12,true);else if(id==='p_energy')C.energy+=2;else if(id==='p_draw')drawCards(3);
+ save();if(C){renderCombat();if(!alive().length&&!C.over){C.over=1;setTimeout(winCombat,400)}}else refreshTop()}
+function refreshTop(){for(const w of['map','combat','panel'])if($('#'+w).classList.contains('on'))renderTop(w)}
+function gainPot(id){if(has('r_chains'))return false;const i=S.pots.indexOf(null);if(i<0)return false;S.pots[i]=id;return true}
+function gainGold(n){if(has('r_chalice')){return 0}S.gold+=n;return n}
+function addSin(n){const before=S.sin;S.sin=Math.max(0,S.sin+n);
+ if(n>0){const lv=Math.floor(S.sin/3);while(S.guiltGiven<lv){S.guiltGiven++;S.deck.push(newCard('c_guilt'));toast('🜏 Грех тяготит душу: в колоду добавлена «Вина»')}}}
+
+/* ===================== AFTER COMBAT ===================== */
+function winCombat(){if(!C)return;const kind=C.kind;S.hp=Math.max(1,C.p.hp);S.mhp=C.p.mhp;
+ if(has('r_flask'))S.hp=Math.min(S.mhp,S.hp+6);
+ if(has('r_meat')&&S.hp<=S.mhp/2)S.hp=Math.min(S.mhp,S.hp+12);
+ C=null;S.combat=null;
+ if(kind==='event'&&S.evFight){const f=S.evFight;S.evFight=null;if(f.after)EVENT_AFTER[f.after]()}
+ if(kind==='elite')S.stats.elites++;
+ const rw=[];const g=kind==='boss'?rr(90,110):kind==='elite'?rr(30,40):rr(12,22)+S.act*4;
+ rw.push({t:'gold',n:g});
+ if(rnd(100)<(kind==='fight'?40:60))rw.push({t:'pot',id:pick(Object.keys(POTS))});
+ if(kind==='elite')rw.push({t:'relic',id:randRelic('c')});
+ if(kind==='event'&&S.evReward){rw.push(...S.evReward);S.evReward=null}
+ rw.push({t:'cards',list:cardChoices(kind)});
+ if(kind==='boss'&&S.act<2)rw.push({t:'bossrelic',list:bossRelics()});
+ S.screen={t:'reward',rw,kind};save();
+ if(kind==='boss'&&S.act===2){S.screen=null;return victory()}
+ banner('Победа',700).then(reopenScreen)}
+function heroPool(){return Object.keys(CARDS).filter(k=>{const d=CARDS[k];return d.k===S.hero&&d.r>0})}
+function cardChoices(kind){const pool=heroPool();const out=[];const used=new Set();
+ for(let i=0;i<3;i++){let r;const x=rnd(100);if(kind==='boss')r=3;else if(kind==='elite')r=x<12?3:x<50?2:1;else r=x<6?3:x<38?2:1;
+  let cand=pool.filter(k=>CARDS[k].r===r&&!used.has(k));if(!cand.length)cand=pool.filter(k=>!used.has(k));const id=pick(cand);used.add(id);out.push({id,up:(S.act>0&&rnd(100)<S.act*12)?1:0,u:0})}
+ return out}
+function randRelic(tier){const own=new Set(S.relics);const c=Object.keys(RELICS).filter(k=>RELICS[k].tier===tier&&!own.has(k));return c.length?pick(c):null}
+function bossRelics(){const own=new Set(S.relics);return shuffle(Object.keys(RELICS).filter(k=>RELICS[k].tier==='boss'&&!own.has(k))).slice(0,3)}
+function gainRelic(id){if(!id||has(id))return;S.relics.push(id);if(RELICS[id].pick)RELICS[id].pick();toast(RELICS[id].ic+' '+RELICS[id].n)}
+
+function reopenScreen(){const s=S.screen;if(!s){showMap();return}show('panel');renderTop('panel');const P=$('#pane');P.scrollTop=0;
+ if(s.t==='story'){P.innerHTML=`<div class="evart">${['🌫️','⛪','🕳️'][S.act]}</div><h2>Акт ${['I','II','III'][S.act]}: ${ACTS[S.act].n}</h2><div class="story">${ACTS[S.act].intro}</div><div class="opts"><button class="btn gold" onclick="S.screen=null;showMap()">В путь</button></div>`;return}
+ if(s.t==='reward')return renderReward();
+ if(s.t==='event')return renderEvent();
+ if(s.t==='rest')return renderRest();
+ if(s.t==='shop')return renderShop();
+ if(s.t==='chest'){P.innerHTML=`<div class="evart">🎁</div><h2>Сундук</h2><p>Под обгоревшей телегой — окованный сундук. Замок давно сгнил.</p><div class="opts">${s.open?'':`<button class="btn gold" onclick="openChest()">Открыть</button>`}${s.open?`<p>${s.relic?RELICS[s.relic].ic+' <b>'+RELICS[s.relic].n+'</b>: '+RELICS[s.relic].d:''}<br>🪙 +${s.gold} золота</p><button class="btn" onclick="showMap()">Дальше</button>`:''}</div>`;return}
+}
+function openChest(){const s=S.screen;s.open=1;gainRelic(s.relic);gainGold(s.gold);save();renderTop('panel');reopenScreen()}
+function renderReward(){const s=S.screen;const P=$('#pane');
+ P.innerHTML=`<h2>Добыча</h2>`+s.rw.map((r,i)=>{if(r.taken)return'';
+  if(r.t==='gold')return`<button class="rw" onclick="takeRw(${i})"><span class="ri">🪙</span>${has('r_chalice')?'Чаша не даёт взять золото':r.n+' золота'}</button>`;
+  if(r.t==='pot')return`<button class="rw" onclick="takeRw(${i})"><span class="ri">${POTS[r.id].ic}</span>${POTS[r.id].n}${has('r_chains')?' (цепи не дают взять)':''}</button>`;
+  if(r.t==='relic'&&r.id)return`<button class="rw" onclick="takeRw(${i})"><span class="ri">${RELICS[r.id].ic}</span><span><b>${RELICS[r.id].n}</b><br><small style="color:var(--dim)">${RELICS[r.id].d}</small></span></button>`;
+  if(r.t==='card')return`<button class="rw" onclick="takeRw(${i})"><span class="ri">🂠</span>Карта: ${cardName(r.c)}</button>`;
+  if(r.t==='cards')return`<button class="rw" onclick="pickCardRw(${i})"><span class="ri">🂠</span>Выбрать карту в колоду</button>`;
+  if(r.t==='bossrelic')return`<button class="rw" onclick="pickBossRelic(${i})"><span class="ri">👑</span>Выбрать реликвию босса</button>`;
+  return''}).join('')+`<div class="opts"><button class="btn gold" onclick="leaveReward()">${s.kind==='boss'?'Дальше, вглубь':'Дальше'}</button></div>`}
+function takeRw(i){const r=S.screen.rw[i];
+ if(r.t==='gold'){gainGold(r.n);r.taken=1}
+ else if(r.t==='pot'){if(gainPot(r.id))r.taken=1;else{toast(has('r_chains')?'Цепи не дают взять зелье':'Нет места для зелья');return}}
+ else if(r.t==='relic'){gainRelic(r.id);r.taken=1}
+ else if(r.t==='card'){S.deck.push(newCard(r.c.id,r.c.up));r.taken=1;toast('Добавлено: '+cardName(r.c))}
+ save();renderTop('panel');renderReward()}
+function pickCardRw(i){const r=S.screen.rw[i];const P=$('#pane');
+ P.innerHTML=`<h2>Выберите карту</h2><div class="cards-grid">${r.list.map((c,j)=>cardHTML(c,'static',`onclick="chooseCard(${i},${j})"`)).join('')}</div><div class="opts"><button class="btn" onclick="skipCards(${i})">Пропустить</button><button class="btn" onclick="renderReward()">Назад</button></div>`}
+function chooseCard(i,j){const r=S.screen.rw[i];const c=r.list[j];S.deck.push(newCard(c.id,c.up));r.taken=1;toast('Добавлено: '+cardName(c));save();renderTop('panel');renderReward()}
+function skipCards(i){S.screen.rw[i].taken=1;save();renderReward()}
+function pickBossRelic(i){const r=S.screen.rw[i];const P=$('#pane');
+ P.innerHTML=`<h2>Реликвия босса</h2><p>Можно взять только одну.</p>`+r.list.map(id=>`<button class="rw" onclick="chooseBossRelic(${i},'${id}')"><span class="ri">${RELICS[id].ic}</span><span><b>${RELICS[id].n}</b><br><small style="color:var(--dim)">${RELICS[id].d}</small></span></button>`).join('')+`<div class="opts"><button class="btn" onclick="renderReward()">Назад</button></div>`}
+function chooseBossRelic(i,id){S.screen.rw[i].taken=1;gainRelic(id);save();renderTop('panel');renderReward()}
+function leaveReward(){const k=S.screen.kind;S.screen=null;
+ if(k==='boss'){S.act++;const heal=Math.ceil((S.mhp-S.hp)*0.75);S.hp+=heal;toast('Передышка: +'+heal+' здоровья');startAct();return}
+ showMap()}
+
+/* ===================== REST ===================== */
+function renderRest(){const s=S.screen;const P=$('#pane');const heal=Math.floor(S.mhp*0.3);
+ P.innerHTML=`<div class="evart">🔥</div><h2>Костёр</h2><p>Огонь трещит в развалинах. Здесь можно перевести дух — ненадолго.</p><div class="opts">${s.done?`<p>${s.done}</p><button class="btn gold" onclick="showMap()">Дальше</button>`:`
+ <button class="opt" onclick="restHeal()" ${has('r_crown')?'disabled':''}>😴 Отдохнуть<small>${has('r_crown')?'Корона из пепла не даёт уснуть':'Вылечить '+heal+' здоровья'}</small></button>
+ <button class="opt" onclick="restUp()">🔨 Наточить оружие<small>Улучшить одну карту</small></button>
+ <button class="opt" onclick="restPray()">🙏 Помолиться<small>Снять 1 грех${S.sin?'':' (на вас нет греха)'}</small></button>`}</div>`}
+function restHeal(){S.hp=Math.min(S.mhp,S.hp+Math.floor(S.mhp*0.3));S.screen.done='Вы поспали у огня. Раны затянулись.';save();renderTop('panel');renderRest()}
+function restUp(){pickDeck('Улучшить карту',canUpgrade,c=>{c.up=1;S.screen.done='Улучшено: '+cardName(c);save();renderRest()})}
+function restPray(){addSin(-1);S.screen.done='Вы долго смотрели в огонь. Стало немного легче.';save();renderTop('panel');renderRest()}
+function pickDeck(title,filter,cb){const list=S.deck.filter(filter);if(!list.length){toast('Нет подходящих карт');return}openOv(title,list,cb)}
+
+/* ===================== SHOP ===================== */
+function genShop(){const pool=heroPool();const items=[];const used=new Set();
+ for(let i=0;i<5;i++){const x=rnd(100);const r=x<10?3:x<42?2:1;let cand=pool.filter(k=>CARDS[k].r===r&&!used.has(k));if(!cand.length)cand=pool.filter(k=>!used.has(k));const id=pick(cand);used.add(id);items.push({k:'card',c:{id,up:0,u:0},p:[0,rr(45,55),rr(70,82),rr(140,160)][r]})}
+ const neu=shuffle(Object.keys(CARDS).filter(k=>CARDS[k].k==='n')).slice(0,2);for(const id of neu)items.push({k:'card',c:{id,up:0,u:0},p:rr(80,100)});
+ const rel=shuffle(Object.keys(RELICS).filter(k=>RELICS[k].tier==='c'&&!S.relics.includes(k))).slice(0,2);for(const id of rel)items.push({k:'relic',id,p:rr(150,230)});
+ for(const id of shuffle(Object.keys(POTS)).slice(0,3))items.push({k:'pot',id,p:rr(48,72)});
+ return items}
+function renderShop(){const s=S.screen;const P=$('#pane');
+ P.innerHTML=`<div class="evart" style="font-size:56px">🧔</div><h2>Торговец</h2><p style="margin-top:0">«Всё продаётся, путник. Даже то, о чём ты не хочешь знать».</p>
+ <div class="shopgrid">${s.items.map((it,i)=>{if(it.sold)return'';const can=S.gold>=it.p;
+  if(it.k==='card')return`<div class="sitem">${cardHTML(it.c,'static',`onclick="buy(${i})" style="--cw:100px"`)}<div class="price ${can?'':'no'}">🪙 ${it.p}</div></div>`;
+  if(it.k==='relic')return`<button class="sitem relicitem" onclick="buy(${i})"><div class="ic">${RELICS[it.id].ic}</div><b>${RELICS[it.id].n}</b><span style="color:var(--dim)">${RELICS[it.id].d}</span><div class="price ${can?'':'no'}">🪙 ${it.p}</div></button>`;
+  return`<button class="sitem relicitem" onclick="buy(${i})"><div class="ic">${POTS[it.id].ic}</div><b>${POTS[it.id].n}</b><span style="color:var(--dim)">${POTS[it.id].d}</span><div class="price ${can?'':'no'}">🪙 ${it.p}</div></button>`}).join('')}</div>
+ <div class="opts">${s.removed?'':`<button class="opt" onclick="shopRemove()">🔥 Сжечь карту из колоды<small>🪙 ${S.removeCost}</small></button>`}<button class="btn gold" onclick="showMap()">Уйти</button></div>`}
+function buy(i){const it=S.screen.items[i];if(S.gold<it.p){toast('Не хватает золота');return}
+ if(it.k==='pot'){if(!gainPot(it.id)){toast(has('r_chains')?'Цепи не дают взять зелье':'Нет места для зелья');return}}
+ S.gold-=it.p;it.sold=1;
+ if(it.k==='card'){S.deck.push(newCard(it.c.id,it.c.up));toast('Куплено: '+cardName(it.c))}
+ if(it.k==='relic')gainRelic(it.id);
+ save();renderTop('panel');renderShop()}
+function shopRemove(){if(S.gold<S.removeCost){toast('Не хватает золота');return}
+ pickDeck('Сжечь карту',()=>true,c=>{S.gold-=S.removeCost;S.removeCost+=25;S.deck=S.deck.filter(x=>x!==c);S.screen.removed=1;toast('Сожжено: '+cardName(c));save();renderTop('panel');renderShop()})}
+
+/* ===================== EVENTS ===================== */
+// each option: t text, s sub, ok()->bool available, f()->result text (or null if async/handled)
+const EVENTS={
+ deserter:{ic:'🪖',n:'Раненый дезертир',x:'У обочины, привалившись к мёртвой лошади, лежит солдат. Живот перевязан тряпкой, тряпка черна. Он просит воды. На поясе у него тугой кошель.',
+  o:[{t:'Напоить и перевязать',s:'−1 грех. Он отдаст вам то, что у него есть',f:()=>{addSin(-1);const p=pick(Object.keys(POTS));const ok=gainPot(p);return `Он долго пьёт, потом вкладывает вам в руку склянку. «Мне уже не пригодится». ${ok?POTS[p].ic+' '+POTS[p].n:'(Но вам некуда её положить.)'}`}},
+     {t:'Добить и забрать кошель',s:'+70 золота, +2 греха',f:()=>{gainGold(70);addSin(2);return 'Он даже не удивился. Кошель тяжёлый и тёплый.'}},
+     {t:'Пройти мимо',s:'Ничего',f:()=>'Вы не оборачиваетесь. Он больше не просит.'}]},
+ altar:{ic:'🗿',n:'Алтарь безымянного бога',x:'Камень, чёрный от старой крови. Кто-то оставил на нём подношения: монеты, кольца, детский башмачок. Камень тёплый, будто дышит.',
+  o:[{t:'Отдать свою кровь',s:'−10 здоровья, получить реликвию',ok:()=>S.hp>10,f:()=>{S.hp-=10;const r=randRelic('c');gainRelic(r);return r?`Камень пьёт. Когда вы отнимаете руку, на алтаре лежит ${RELICS[r].ic} ${RELICS[r].n}.`:'Камень пьёт, но ничего не даёт взамен.'}},
+     {t:'Забрать подношения',s:'+90 золота, +2 греха, проклятие «Сомнение»',f:()=>{gainGold(90);addSin(2);S.deck.push(newCard('c_doubt'));return 'Монеты холодят ладонь. За спиной кто-то тихо смеётся. Вы оборачиваетесь — никого.'}},
+     {t:'Уйти',s:'Ничего',f:()=>'Некоторых богов лучше не будить.'}]},
+ village:{ic:'🏚️',n:'Деревня у болота',x:'Староста кланяется до земли. Волки третью ночь режут скот, вчера унесли пастуха. Платить нечем — только хлеб и последнее зерно на посев.',
+  o:[{t:'Защитить деревню даром',s:'Бой с волчьей стаей. −2 греха, реликвия',f:()=>{eventFight(['x_wolf','x_wolf','x_wolf'],'village');return null}},
+     {t:'Забрать зерно как плату и уйти',s:'+60 золота, +2 греха',f:()=>{gainGold(60);addSin(2);return 'Вы уходите с мешком. Весной в деревне будет нечего сеять. Это уже не ваше дело.'}},
+     {t:'Отказать',s:'Ничего',f:()=>'Староста кивает. Он и не ждал другого.'}]},
+ gallows:{ic:'🏛️',n:'Площадь казни',x:'Палач слёг с лихорадкой. Судья ищет того, кто опустит топор на шею воришки — мальчишка украл хлеб. Платят хорошо.',
+  o:[{t:'Взять топор',s:'+80 золота, +3 греха',f:()=>{gainGold(80);addSin(3);return 'Один удар. Толпа ахает и расходится. Вам отсчитывают монеты, не глядя в глаза.'}},
+     {t:'Перерубить верёвку и бежать',s:'Бой со стражей. −2 греха',f:()=>{eventFight(S.act===0?['e_bandit','e_rat']:S.act===1?['e_knight']:['e_faceless'],'gallows');return null}},
+     {t:'Уйти',s:'Ничего',f:()=>'За спиной глухой удар. Судья нашёл другого.'}]},
+ well:{ic:'🕳️',n:'Колодец шёпотов',x:'Из колодца доносятся голоса. Они называют вас по имени и обещают забрать то, что тянет вниз.',
+  o:[{t:'Бросить монету',s:'−30 золота, сжечь карту из колоды',ok:()=>S.gold>=30,f:()=>{S.gold-=30;pickDeck('Что отдать колодцу?',()=>true,c=>{S.deck=S.deck.filter(x=>x!==c);evDone('Голоса забирают «'+cardName(c)+'» и затихают.')});return null}},
+     {t:'Наклониться и слушать',s:'50%: улучшить 2 случайные карты. 50%: −10 здоровья',f:()=>{if(rnd(2)){const ups=shuffle(S.deck.filter(canUpgrade)).slice(0,2);ups.forEach(c=>c.up=1);return 'Голоса учат вас. Улучшено: '+(ups.map(cardName).join(', ')||'ничего')}S.hp=Math.max(1,S.hp-10);return 'Из темноты вылетает что-то и рвёт вам лицо. −10 здоровья.'}},
+     {t:'Уйти',s:'Ничего',f:()=>'Голоса ещё долго зовут вас.'}]},
+ soul:{ic:'⚖️',n:'Торговец душами',x:'У дороги стоит стол, за ним — человек без тени. «Я покупаю годы. Продаю силу. Всё честно, всё по весу».',
+  o:[{t:'Продать годы жизни',s:'−10 к макс. здоровью, редкая карта на выбор',ok:()=>S.mhp>20,f:()=>{S.mhp-=10;S.hp=Math.min(S.hp,S.mhp);S.screen.choose={list:heroPool().filter(k=>CARDS[k].r===3).sort(()=>Math.random()-.5).slice(0,3).map(id=>({id,up:0,u:0}))};return null}},
+     {t:'Купить силу',s:'Карта «Тёмный договор», +1 грех',f:()=>{S.deck.push(newCard('n_pact'));addSin(1);return 'Вы подписываете. Чернила тёплые.'}},
+     {t:'Уйти',s:'Ничего',f:()=>'«Ещё встретимся», — говорит он. Вы знаете, что это правда.'}]},
+ plague:{ic:'⛺',n:'Чумной лагерь',x:'Десятки больных в шатрах. Кашель, вонь, мухи. Монахиня просит помочь. Солдат у ворот советует другое: сжечь, пока зараза не пошла дальше.',
+  o:[{t:'Помочь больным',s:'−8 здоровья, −2 греха, снять одно проклятие',ok:()=>S.hp>8,f:()=>{S.hp-=8;addSin(-2);const i=S.deck.findIndex(c=>CARDS[c.id].t==='cur');let r='';if(i>=0){r=' С души снято: «'+cardName(S.deck[i])+'».';S.deck.splice(i,1)}return 'Вы носите воду до темноты. Кто-то выживет.'+r}},
+     {t:'Сжечь лагерь',s:'+3 греха, реликвия «Чёрное сердце»',f:()=>{addSin(3);gainRelic('r_heart');return 'Огонь быстрый. Крики короткие. В пепле вы находите чёрный камень, похожий на сердце. Оно бьётся.'}},
+     {t:'Обойти стороной',s:'Ничего',f:()=>'Ветер ещё долго несёт за вами кашель.'}]},
+ confessor:{ic:'📿',n:'Странствующий исповедник',x:'Старик в рясе с посохом. «Вижу, ноша твоя тяжела, сын мой. Облегчи душу — за скромное пожертвование».',
+  o:[{t:'Исповедаться',s:'−50 золота, −3 греха',ok:()=>S.gold>=50,f:()=>{S.gold-=50;addSin(-3);return 'Он слушает молча. Потом крестит вас и прячет монеты. Странно, но становится легче.'}},
+     {t:'Попросить благословения',s:'Улучшить одну карту',f:()=>{pickDeck('Благословить карту',canUpgrade,c=>{c.up=1;evDone('Старик касается вашего оружия. Улучшено: '+cardName(c))});return null}},
+     {t:'Ограбить старика',s:'+45 золота, +3 греха',f:()=>{gainGold(45);addSin(3);return 'Он не сопротивляется. Только шепчет вам вслед молитву. За вас.'}}]},
+ forge:{ic:'⚒️',n:'Брошенная кузница',x:'Наковальня ещё тёплая, хотя кузнеца нет уже много лет. Молот сам ложится в руку.',
+  o:[{t:'Перековать оружие',s:'Улучшить одну карту',f:()=>{pickDeck('Улучшить карту',canUpgrade,c=>{c.up=1;evDone('Улучшено: '+cardName(c))});return null}},
+     {t:'Переплавить лишнее',s:'−5 здоровья, сжечь карту из колоды',ok:()=>S.hp>5,f:()=>{S.hp-=5;pickDeck('Что переплавить?',()=>true,c=>{S.deck=S.deck.filter(x=>x!==c);evDone('В огне исчезает «'+cardName(c)+'».')});return null}},
+     {t:'Уйти',s:'Ничего',f:()=>'Наковальня остывает за вашей спиной.'}]},
+ dice:{ic:'🎲',n:'Кости с мертвецом',x:'У костра сидит скелет в истлевшем камзоле и трясёт стаканчик с костями. «Сыграем, живой? Я давно не выигрывал».',
+  o:[{t:'Сыграть на золото',s:'Ставка 50: 50% выиграть 100, 50% проиграть',ok:()=>S.gold>=50,f:()=>{if(rnd(2)){gainGold(100);return 'Шесть и шесть. Мертвец смеётся и отсыпает вам горсть монет. +100 золота.'}S.gold-=50;return 'Единица и двойка. «Не твой день, живой». −50 золота.'}},
+     {t:'Сыграть на кровь',s:'50%: реликвия. 50%: −15 здоровья',ok:()=>S.hp>15,f:()=>{if(rnd(2)){const r=randRelic('c');gainRelic(r);return r?'Вы выиграли. Мертвец снимает с шеи '+RELICS[r].ic+' '+RELICS[r].n+'.':'Вы выиграли, но у мертвеца ничего нет.'}S.hp-=15;return 'Проигрыш. Костлявые пальцы касаются груди, и вы слабеете. −15 здоровья.'}},
+     {t:'Уйти',s:'Ничего',f:()=>'«Трус», — беззлобно говорит мертвец и продолжает играть сам с собой.'}]},
+ mirror:{ic:'🪞',n:'Зеркало в руинах',x:'Посреди сгоревшего дома стоит целое зеркало. Ваше отражение улыбается, хотя вы — нет.',
+  o:[{t:'Протянуть руку отражению',s:'Скопировать карту из колоды',f:()=>{pickDeck('Какую карту скопировать?',c=>CARDS[c.id].t!=='cur',c=>{S.deck.push(newCard(c.id,c.up));evDone('Отражение отдаёт вам копию: '+cardName(c))});return null}},
+     {t:'Разбить зеркало',s:'Проклятие «Сожаление», +1 реликвия',f:()=>{S.deck.push(newCard('c_regret'));const r=randRelic('c');gainRelic(r);return 'Осколки падают со звоном. В раме остаётся '+(r?RELICS[r].ic+' '+RELICS[r].n:'пустота')+'. А отражение — осталось в вас.'}},
+     {t:'Уйти',s:'Ничего',f:()=>'Отражение машет вам вслед.'}]},
+ orphans:{ic:'🍞',n:'Голодные на дороге',x:'Семья беженцев: мать, старик и двое подростков. Они смотрят на вашу сумку. У одного из парней в руке нож.',
+  o:[{t:'Поделиться',s:'−40 золота, −2 греха, +5 к макс. здоровью',ok:()=>S.gold>=40,f:()=>{S.gold-=40;addSin(-2);S.mhp+=5;S.hp+=5;return 'Старик благословляет вас на забытом языке. Вам почему-то становится теплее.'}},
+     {t:'Отогнать их',s:'+1 грех',f:()=>{addSin(1);return 'Они уходят. Парень с ножом долго оглядывается.'}},
+     {t:'Пройти мимо',s:'Ничего',f:()=>'Голод — не ваша забота.'}]},
+};
+const EVENT_AFTER={
+ village:()=>{addSin(-2);S.evReward=[{t:'relic',id:randRelic('c')}];toast('Деревня спасена. −2 греха')},
+ gallows:()=>{addSin(-2);toast('Мальчишка убежал в лес. −2 греха')},
+};
+function openEvent(){const keys=Object.keys(EVENTS).filter(k=>!S.seenEv.includes(k));const k=keys.length?pick(keys):pick(Object.keys(EVENTS));S.seenEv.push(k);S.screen={t:'event',k};save();reopenScreen()}
+function renderEvent(){const s=S.screen;const E=EVENTS[s.k];const P=$('#pane');
+ if(s.choose){P.innerHTML=`<h2>${E.n}</h2><p>«Выбирай. Это стоило тебе десяти лет».</p><div class="cards-grid">${s.choose.list.map((c,j)=>cardHTML(c,'static',`onclick="evChoose(${j})"`)).join('')}</div>`;return}
+ P.innerHTML=`<div class="evart">${E.ic}</div><h2>${E.n}</h2><p>${E.x}</p><div class="opts">${s.res?`<p class="story" style="font-size:16px">${s.res}</p><button class="btn gold" onclick="showMap()">Дальше</button>`:E.o.map((o,i)=>`<button class="opt" onclick="evOpt(${i})" ${o.ok&&!o.ok()?'disabled':''}>${o.t}<small>${o.s}</small></button>`).join('')}</div>`}
+function evOpt(i){const o=EVENTS[S.screen.k].o[i];if(o.ok&&!o.ok())return;const r=o.f();if(r!==null&&r!==undefined)S.screen.res=r;save();if(S.screen&&S.screen.t==='event'){renderTop('panel');renderEvent()}}
+function evChoose(j){const c=S.screen.choose.list[j];S.deck.push(newCard(c.id,c.up));S.screen.choose=null;S.screen.res='Вы берёте карту: '+cardName(c)+'. Где-то внутри стало тише.';save();renderTop('panel');renderEvent()}
+function evDone(t){if(S.screen&&S.screen.t==='event'){S.screen.res=t;save();renderTop('panel');renderEvent()}}
+function eventFight(ids,after){S.evFight={after};S.screen=null;startCombat(ids,'event')}
+
+/* ===================== END ===================== */
+function gameOver(win,by){const R=rec();localStorage.removeItem(SAVE);busy=false;
+ const fl=S.act*15+S.floor;if(fl>R.best)R.best=fl;setRec(R);
+ C=null;show('panel');$('#top_panel').innerHTML='';$('#rel_panel').innerHTML='';
+ $('#pane').innerHTML=`<div class="evart">🪦</div><h2>Путь окончен</h2><p class="story">Пепел заметает следы. Ещё один, кто не дошёл.</p>
+ <div class="stat"><span>Акт</span><b>${S.act+1}</b></div><div class="stat"><span>Этаж</span><b>${S.floor}</b></div><div class="stat"><span>Погиб от</span><b>${by}</b></div>
+ <div class="stat"><span>Убито врагов</span><b>${S.kills}</b></div><div class="stat"><span>Сыграно карт</span><b>${S.stats.cards}</b></div><div class="stat"><span>Грех</span><b>${S.sin}</b></div>
+ <div class="opts"><button class="btn gold" onclick="heroSelect()">Новый путь</button><button class="btn" onclick="titleScreen()">В меню</button></div>`;S=null}
+function victory(){const R=rec();R.wins++;setRec(R);localStorage.removeItem(SAVE);
+ let end;if(S.sin<=2)end=['Праведник','Бог открывает глаза и видит вас. Чистого. Он не находит в вас ничего, за что можно ухватиться, — и засыпает снова, навсегда. Над пустошами впервые за сто лет идёт дождь. Пепел становится землёй.'];
+ else if(S.sin<=8)end=['Наёмник','Бог просыпается и спрашивает, чего вы хотите. Вы называете цену — как всегда. Он платит. Вы уходите богатым в мир, который так и остался сгоревшим. Вам не привыкать.'];
+ else end=['Новый бог','Бог открывает глаза и узнаёт в вас себя. Он улыбается — и уступает место. Вы садитесь на его ложе из звёзд и камня. Теперь это вы спите в бездне. И теперь кто-то другой идёт к вам по пеплу.'];
+ C=null;show('panel');$('#top_panel').innerHTML='';$('#rel_panel').innerHTML='';
+ $('#pane').innerHTML=`<div class="evart">🌅</div><h2>Финал: ${end[0]}</h2><div class="story">${end[1]}</div>
+ <div class="stat"><span>Герой</span><b>${HEROES[S.hero].n}</b></div><div class="stat"><span>Грех</span><b>${S.sin}</b></div><div class="stat"><span>Убито врагов</span><b>${S.kills}</b></div><div class="stat"><span>Карт в колоде</span><b>${S.deck.length}</b></div>
+ <div class="opts"><button class="btn gold" onclick="heroSelect()">Новый путь</button><button class="btn" onclick="titleScreen()">В меню</button></div>`;S=null}
+
+/* ===================== BOOT ===================== */
+(function(){const e=$('#embers');for(let i=0;i<26;i++){const d=document.createElement('i');d.style.left=rnd(100)+'%';d.style.animationDuration=(5+Math.random()*7)+'s';d.style.animationDelay=(-Math.random()*10)+'s';e.appendChild(d)}})();
+window.addEventListener('resize',()=>{if(C&&$('#combat').classList.contains('on'))renderHand();else if($('#map').classList.contains('on'))showMap()});
+if(!/[?&]test/.test(location.search))titleScreen();
+</script>
+</body>
+</html>
